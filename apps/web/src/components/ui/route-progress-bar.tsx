@@ -11,6 +11,8 @@ export function RouteProgressBar() {
 
   // When pathname or search params change, complete navigation
   useEffect(() => {
+    void pathname;
+    void searchParams;
     setIsNavigating(false);
     setProgress(100);
     const timer = setTimeout(() => {

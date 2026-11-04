@@ -1,118 +1,190 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Typography tokens */
   --font-display: var(--font-display, "Playfair Display", Georgia, serif);
-  --font-sans:
-    var(
-      --font-sans,
-      "Plus Jakarta Sans",
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      sans-serif
-    );
+  --font-sans: var(
+    --font-sans,
+    "Inter",
+    "Plus Jakarta Sans",
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif
+  );
 
-  /* Primary accent: CTA buttons ("Sign In", "Add to Cart", "Search"), active tabs, badges */
-  --meadow: #48a853;
-  --meadow-alt: #43a047; /* hover variant */
-  --meadow-dark: #2e7d32; /* pressed state, and green TEXT/links on light backgrounds */
-  --meadow-tint: rgba(72, 168, 83, 0.1); /* soft backgrounds, focus rings */
+  /* Light tokens (default) */
+  --background: #f8f9f5;
+  --surface: #ffffff;
+  --surface-muted: #f5f7f2;
+  --border: #e5e7eb;
+  --foreground: #263228;
+  --foreground-muted: #718079;
 
-  /* Deep base: footer background, H1/H2 headings, bold dark elements */
-  --forest: #263228;
-  --forest-2: #2d3e35; /* gradient: forest → forest-2 */
+  --primary: #48a853;
+  --primary-hover: #43a047;
+  --primary-pressed: #2e7d32;
+  --primary-text: #2e7d32;
+  --primary-tint: rgba(72, 168, 83, 0.1);
 
-  /* Light background: page canvas */
-  --cream: #f8f9f5;
-  --cream-alt: #f5f7f2; /* alternating sections */
+  --accent: #ff8a3d;
+  --warning: #f59e0b;
+  --warning-text: #b45309;
+  --warning-tint: rgba(245, 158, 11, 0.1);
+  --danger: #dc2626;
+  --danger-text: #b91c1c;
+  --danger-tint: rgba(220, 38, 38, 0.1);
+  --info: #2563eb;
+  --info-text: #1d4ed8;
+  --info-tint: rgba(37, 99, 235, 0.1);
 
-  /* Surface / cards */
-  --white: #ffffff; /* item cards, order summaries, search bars, inputs */
-
-  /* Secondary accent: rating stars, promo discounts (-20%), subtle warning badges */
-  --amber: #ff8a3d;
-  --amber-alt: #f59e0b; /* warning badges */
-
-  /* Muted text and borders */
-  --sage: #718079; /* category icons, secondary descriptions */
-  --border: #e5e7eb; /* card borders and dividers */
-
-  /* Semantic status colors */
-  --status-success: #48a853;
-  --status-success-bg: rgba(72, 168, 83, 0.12);
-  --status-success-border: rgba(72, 168, 83, 0.25);
-
-  --status-warning: #f59e0b;
-  --status-warning-bg: rgba(245, 158, 11, 0.12);
-  --status-warning-border: rgba(245, 158, 11, 0.25);
-
-  --status-danger: #ef4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.12);
-  --status-danger-border: rgba(239, 68, 68, 0.25);
-
-  --status-info: #3b82f6;
-  --status-info-bg: rgba(59, 130, 246, 0.12);
-  --status-info-border: rgba(59, 130, 246, 0.25);
-
-  /* Soft forest-tinted shadow */
+  --card-shadow:
+    0 1px 2px rgba(38, 50, 40, 0.05), 0 4px 16px rgba(38, 50, 40, 0.04);
   --shadow-forest-tint: 0 10px 30px -10px rgba(38, 50, 40, 0.08);
+
+  /* Legacy aliases for backward compatibility */
+  --meadow: var(--primary);
+  --meadow-alt: var(--primary-hover);
+  --meadow-dark: var(--primary-pressed);
+  --meadow-tint: var(--primary-tint);
+  --forest: var(--foreground);
+  --forest-2: #2d3e35;
+  --cream: var(--background);
+  --cream-alt: var(--surface-muted);
+  --white: var(--surface);
+  --amber: var(--accent);
+  --amber-alt: var(--warning);
+  --sage: var(--foreground-muted);
 }
 
 .dark {
-  --cream: #121a14;
-  --cream-alt: #16221a;
-  --white: #1b2820;
-  --forest: #f1f5f2;
-  --forest-2: #d9e3dc;
-  --sage: #9aa8a0;
-  --border: #283a2d;
+  /* Dark tokens (.dark) */
+  --background: #0f1512;
+  --surface: #161e1a;
+  --surface-muted: #1c2621;
+  --border: #27342d;
+  --foreground: #f1f5f2;
+  --foreground-muted: #9ba8a1;
+
+  --primary: #48a853;
+  --primary-hover: #5bbe67;
+  --primary-pressed: #43a047;
+  --primary-text: #5bbe67;
+  --primary-tint: rgba(72, 168, 83, 0.16);
+
+  --accent: #ff8a3d;
+  --warning: #f59e0b;
+  --warning-text: #fbbf24;
+  --warning-tint: rgba(245, 158, 11, 0.16);
+  --danger: #ef4444;
+  --danger-text: #f87171;
+  --danger-tint: rgba(239, 68, 68, 0.16);
+  --info: #3b82f6;
+  --info-text: #60a5fa;
+  --info-tint: rgba(59, 130, 246, 0.16);
+
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.2);
   --shadow-forest-tint: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 
-  --status-success-bg: rgba(72, 168, 83, 0.2);
-  --status-warning-bg: rgba(245, 158, 11, 0.2);
-  --status-danger-bg: rgba(239, 68, 68, 0.2);
-  --status-info-bg: rgba(59, 130, 246, 0.2);
+  /* Legacy aliases in dark */
+  --forest-2: #1c2621;
 }
 
 @theme {
-  --color-meadow: var(--meadow);
-  --color-meadow-alt: var(--meadow-alt);
-  --color-meadow-dark: var(--meadow-dark);
-  --color-meadow-tint: var(--meadow-tint);
-
-  --color-forest: var(--forest);
-  --color-forest-2: var(--forest-2);
-
-  --color-cream: var(--cream);
-  --color-cream-alt: var(--cream-alt);
-
-  --color-white: var(--white);
-
-  --color-amber: var(--amber);
-  --color-amber-alt: var(--amber-alt);
-
-  --color-sage: var(--sage);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
 
-  --color-status-success: var(--status-success);
-  --color-status-warning: var(--status-warning);
-  --color-status-danger: var(--status-danger);
-  --color-status-info: var(--status-info);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-text: var(--primary-text);
+  --color-primary-tint: var(--primary-tint);
 
+  --color-accent: var(--accent);
+  --color-warning: var(--warning);
+  --color-warning-text: var(--warning-text);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-text: var(--info-text);
+  --color-info-tint: var(--info-tint);
+
+  /* Legacy token mapping */
+  --color-meadow: var(--primary);
+  --color-meadow-alt: var(--primary-hover);
+  --color-meadow-dark: var(--primary-pressed);
+  --color-meadow-tint: var(--primary-tint);
+  --color-forest: var(--foreground);
+  --color-forest-2: var(--forest-2);
+  --color-cream: var(--background);
+  --color-cream-alt: var(--surface-muted);
+  --color-white: var(--surface);
+  --color-amber: var(--accent);
+  --color-amber-alt: var(--warning);
+  --color-sage: var(--foreground-muted);
+
+  --shadow-card: var(--card-shadow);
   --shadow-forest: var(--shadow-forest-tint);
 
   --font-display: var(--font-display, "Playfair Display", Georgia, serif);
-  --font-sans: var(--font-sans, "Plus Jakarta Sans", system-ui, sans-serif);
+  --font-sans: var(
+    --font-sans,
+    "Inter",
+    "Plus Jakarta Sans",
+    system-ui,
+    sans-serif
+  );
 }
 
 body {
-  background-color: var(--cream);
-  color: var(--forest);
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: clip;
+}
+
+/* Custom thin scrollbar (6px, --border thumb, transparent track) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--foreground-muted);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Smooth 200ms theme transition */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    fill 200ms ease,
+    stroke 200ms ease,
+    box-shadow 200ms ease !important;
 }
 
 /* Eliminate 300ms mobile tap delay & remove grey touch highlight box */
@@ -137,124 +209,22 @@ textarea,
 
 /* Glassmorphism Classes */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border);
 }
 
 .glass-navbar {
-  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--border);
 }
 
-.glass-dark {
-  background: rgba(38, 50, 40, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* Organic Blobs */
-.blob-meadow {
-  background: radial-gradient(
-    circle,
-    rgba(72, 168, 83, 0.18) 0%,
-    rgba(72, 168, 83, 0) 70%
-  );
-}
-
-.blob-amber {
-  background: radial-gradient(
-    circle,
-    rgba(255, 138, 61, 0.14) 0%,
-    rgba(255, 138, 61, 0) 70%
-  );
-}
-
-/* Steam Wisps Animation */
-@keyframes steamDrift {
-  0% {
-    transform: translateY(0) scaleX(1) scaleY(1);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.55;
-  }
-  50% {
-    transform: translateY(-20px) scaleX(1.15) scaleY(1.1);
-    opacity: 0.4;
-  }
-  75% {
-    transform: translateY(-40px) scaleX(0.9) scaleY(1.2);
-    opacity: 0.2;
-  }
-  100% {
-    transform: translateY(-65px) scaleX(1.3) scaleY(1.3);
-    opacity: 0;
-  }
-}
-
-.animate-steam-1 {
-  animation: steamDrift 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.animate-steam-2 {
-  animation: steamDrift 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite 1.2s;
-}
-
-.animate-steam-3 {
-  animation: steamDrift 3.9s cubic-bezier(0.4, 0, 0.2, 1) infinite 2.1s;
-}
-
-/* Floating Idle Animation */
-@keyframes softFloat {
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(1deg);
-  }
-}
-
-.animate-soft-float {
-  animation: softFloat 6s ease-in-out infinite;
-}
-
-/* Shine Sweep Effect */
-.shine-hover {
-  position: relative;
-  overflow: hidden;
-}
-
-.shine-hover::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    60deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.25) 50%,
-    transparent 80%
-  );
-  transform: translateX(-100%) rotate(25deg);
-  transition: transform 0.8s ease;
-  pointer-events: none;
-}
-
-.shine-hover:hover::after {
-  transform: translateX(100%) rotate(25deg);
-}
-
 /* Accessible focus visible styling */
 :focus-visible {
-  outline: 2px solid var(--meadow);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -263,9 +233,9 @@ textarea,
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
-    scroll-behavior: auto;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

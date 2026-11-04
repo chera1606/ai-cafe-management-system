@@ -1,7 +1,8 @@
 "use client";
 
 import { X } from "lucide-react";
-import React, { useEffect } from "react";
+import type React from "react";
+import { useEffect } from "react";
 
 interface SideDrawerProps {
   isOpen: boolean;
@@ -35,7 +36,11 @@ export function SideDrawer({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+    >
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"
@@ -54,7 +59,9 @@ export function SideDrawer({
                 {title}
               </h2>
               {subtitle && (
-                <p className="text-xs text-sage dark:text-stone-400 mt-1">{subtitle}</p>
+                <p className="text-xs text-sage dark:text-stone-400 mt-1">
+                  {subtitle}
+                </p>
               )}
             </div>
             <button

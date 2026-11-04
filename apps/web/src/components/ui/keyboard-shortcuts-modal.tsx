@@ -1,6 +1,6 @@
 "use client";
 
-import { Command, HelpCircle, X } from "lucide-react";
+import { Command, X } from "lucide-react";
 import React from "react";
 
 interface KeyboardShortcutsModalProps {
@@ -8,7 +8,10 @@ interface KeyboardShortcutsModalProps {
   onClose: () => void;
 }
 
-export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsModalProps) {
+export function KeyboardShortcutsModal({
+  isOpen,
+  onClose,
+}: KeyboardShortcutsModalProps) {
   if (!isOpen) return null;
 
   const shortcutGroups = [
@@ -35,21 +38,21 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-lg bg-white dark:bg-[#1b2820] border border-border dark:border-[#283a2d] rounded-2xl shadow-2xl p-6 overflow-hidden">
-        <div className="flex items-center justify-between pb-4 border-b border-border dark:border-[#283a2d]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
+      <div className="w-full max-w-lg bg-surface border border-border rounded-2xl shadow-2xl p-6 overflow-hidden">
+        <div className="flex items-center justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-meadow-tint text-meadow-dark dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-primary-tint text-primary-text flex items-center justify-center border border-primary/20">
               <Command className="w-4 h-4" />
             </div>
-            <h3 className="text-base font-bold text-forest dark:text-white">
+            <h3 className="text-base font-bold font-display text-foreground">
               Keyboard Shortcuts
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+            className="p-1 rounded-lg text-foreground-muted hover:text-foreground hover:bg-surface-muted transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -58,14 +61,17 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
         <div className="mt-4 space-y-6">
           {shortcutGroups.map((g) => (
             <div key={g.group} className="space-y-2.5">
-              <h4 className="text-[11px] font-bold text-sage dark:text-stone-400 uppercase tracking-wider">
+              <h4 className="text-[11px] font-semibold text-foreground-muted uppercase tracking-wider">
                 {g.group}
               </h4>
-              <div className="divide-y divide-border/50 dark:divide-[#283a2d]">
+              <div className="divide-y divide-border">
                 {g.shortcuts.map((s) => (
-                  <div key={s.key} className="py-2 flex items-center justify-between text-xs">
-                    <span className="text-forest dark:text-stone-200">{s.desc}</span>
-                    <kbd className="px-2 py-1 rounded-md bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-300 font-mono text-[11px] font-bold">
+                  <div
+                    key={s.key}
+                    className="py-2.5 flex items-center justify-between text-xs"
+                  >
+                    <span className="text-foreground">{s.desc}</span>
+                    <kbd className="px-2 py-1 rounded-md bg-surface-muted border border-border text-foreground font-mono text-[11px] font-semibold">
                       {s.key}
                     </kbd>
                   </div>
@@ -75,8 +81,12 @@ export function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShortcutsMod
           ))}
         </div>
 
-        <div className="mt-6 pt-4 border-t border-border dark:border-[#283a2d] text-center text-[11px] text-sage">
-          Press <kbd className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 border font-mono">?</kbd> anywhere to toggle this cheat-sheet.
+        <div className="mt-6 pt-4 border-t border-border text-center text-[11px] text-foreground-muted">
+          Press{" "}
+          <kbd className="px-1.5 py-0.5 rounded bg-surface-muted border border-border font-mono font-semibold">
+            ?
+          </kbd>{" "}
+          anywhere to toggle this cheat-sheet.
         </div>
       </div>
     </div>

@@ -32,16 +32,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-bold text-forest tracking-wide"
+            className="block text-xs font-semibold text-foreground tracking-wide"
           >
             {label}
-            {props.required && <span className="text-amber ml-0.5">*</span>}
+            {props.required && <span className="text-accent ml-0.5">*</span>}
           </label>
         )}
 
-        <div className="relative rounded-2xl transition-all shadow-forest">
+        <div className="relative rounded-xl transition-all">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-sage">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-foreground-muted">
               {leftIcon}
             </div>
           )}
@@ -50,29 +50,29 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             disabled={disabled}
-            className={`w-full rounded-2xl bg-white border text-sm text-forest placeholder-sage/70 transition-all duration-200 outline-none ${
-              leftIcon ? "pl-10" : "pl-4"
-            } ${rightIcon ? "pr-10" : "pr-4"} py-3 ${
+            className={`w-full h-10 rounded-xl bg-surface border text-xs text-foreground placeholder:text-foreground-muted/60 transition-all duration-150 outline-none ${
+              leftIcon ? "pl-9" : "pl-3.5"
+            } ${rightIcon ? "pr-9" : "pr-3.5"} ${
               error
-                ? "border-rose-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
-                : "border-border hover:border-sage/50 focus:border-meadow focus:ring-4 focus:ring-meadow-tint"
-            } ${disabled ? "bg-cream-alt text-sage/60 cursor-not-allowed" : ""} ${className}`}
+                ? "border-danger focus:border-danger focus:ring-2 focus:ring-danger-tint"
+                : "border-border hover:border-foreground-muted/40 focus:border-primary focus:ring-2 focus:ring-primary-tint"
+            } ${disabled ? "bg-surface-muted text-foreground-muted/60 cursor-not-allowed" : ""} ${className}`}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-sage">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center text-foreground-muted">
               {rightIcon}
             </div>
           )}
         </div>
 
         {error ? (
-          <p className="text-xs text-rose-500 font-medium flex items-center gap-1 mt-1">
+          <p className="text-xs text-danger-text font-medium flex items-center gap-1 mt-1">
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p className="text-xs text-sage mt-1">{helperText}</p>
+          <p className="text-xs text-foreground-muted mt-1">{helperText}</p>
         ) : null}
       </div>
     );

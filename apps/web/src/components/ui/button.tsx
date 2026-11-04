@@ -12,7 +12,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     | "ghost"
     | "amber"
     | "dark"
-    | "danger";
+    | "danger"
+    | "destructive";
   size?: "sm" | "md" | "lg" | "icon";
   isLoading?: boolean;
   leftIcon?: ReactNode;
@@ -35,28 +36,31 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref,
   ) => {
     const baseStyles =
-      "inline-flex items-center justify-center font-bold tracking-tight rounded-full transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
+      "inline-flex items-center justify-center font-bold tracking-tight rounded-xl transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1";
 
     const sizeStyles = {
-      sm: "text-xs px-3.5 py-1.5 gap-1.5",
-      md: "text-sm px-5 py-2.5 gap-2",
-      lg: "text-base px-7 py-3.5 gap-2.5",
-      icon: "p-2.5 rounded-full aspect-square",
+      sm: "text-xs px-3 h-8 gap-1.5 rounded-lg font-semibold",
+      md: "text-sm px-4 h-10 gap-2 rounded-xl font-bold",
+      lg: "text-base px-6 h-12 gap-2.5 rounded-xl font-bold",
+      icon: "h-10 w-10 p-2 rounded-xl aspect-square",
     };
 
     const variantStyles = {
       primary:
-        "bg-meadow hover:bg-meadow-alt active:bg-meadow-dark text-white shadow-forest border border-meadow-alt/30",
-      secondary: "bg-cream-alt hover:bg-cream text-forest border border-border",
+        "bg-primary-pressed hover:brightness-105 active:brightness-95 text-white shadow-xs border border-transparent",
+      secondary:
+        "bg-surface hover:bg-surface-muted text-foreground border border-border shadow-2xs",
       outline:
-        "border-2 border-meadow text-forest hover:bg-meadow-tint active:bg-meadow-tint/80 bg-transparent",
+        "border border-border text-foreground hover:bg-surface-muted active:bg-surface-muted/80 bg-surface shadow-2xs",
       ghost:
-        "text-forest hover:text-meadow-dark hover:bg-meadow-tint bg-transparent",
+        "text-foreground-muted hover:text-foreground hover:bg-surface-muted bg-transparent",
       amber:
-        "bg-amber hover:bg-amber-alt text-white shadow-sm border border-amber/30",
-      dark: "bg-forest hover:bg-forest-2 text-white shadow-forest border border-white/10",
+        "bg-accent hover:opacity-90 text-white shadow-xs border border-transparent",
+      dark: "bg-surface-muted hover:bg-surface text-foreground border border-border",
       danger:
-        "bg-rose-600 hover:bg-rose-700 text-white shadow-sm border border-rose-500/40",
+        "bg-danger text-white hover:opacity-90 shadow-xs border border-transparent",
+      destructive:
+        "bg-danger text-white hover:opacity-90 shadow-xs border border-transparent",
     };
 
     return (
@@ -104,28 +108,31 @@ export function LinkButton({
   onClick,
 }: LinkButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-bold tracking-tight rounded-full transition-all duration-200 cursor-pointer select-none active:scale-[0.98]";
+    "inline-flex items-center justify-center font-bold tracking-tight rounded-xl transition-all duration-150 cursor-pointer select-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1";
 
   const sizeStyles = {
-    sm: "text-xs px-3.5 py-1.5 gap-1.5",
-    md: "text-sm px-5 py-2.5 gap-2",
-    lg: "text-base px-7 py-3.5 gap-2.5",
-    icon: "p-2.5 rounded-full aspect-square",
+    sm: "text-xs px-3 h-8 gap-1.5 rounded-lg font-semibold",
+    md: "text-sm px-4 h-10 gap-2 rounded-xl font-bold",
+    lg: "text-base px-6 h-12 gap-2.5 rounded-xl font-bold",
+    icon: "h-10 w-10 p-2 rounded-xl aspect-square",
   };
 
   const variantStyles = {
     primary:
-      "bg-meadow hover:bg-meadow-alt active:bg-meadow-dark text-white shadow-forest border border-meadow-alt/30",
-    secondary: "bg-cream-alt hover:bg-cream text-forest border border-border",
+      "bg-primary-pressed hover:brightness-105 active:brightness-95 text-white shadow-xs border border-transparent",
+    secondary:
+      "bg-surface hover:bg-surface-muted text-foreground border border-border shadow-2xs",
     outline:
-      "border-2 border-meadow text-forest hover:bg-meadow-tint active:bg-meadow-tint/80 bg-transparent",
+      "border border-border text-foreground hover:bg-surface-muted active:bg-surface-muted/80 bg-surface shadow-2xs",
     ghost:
-      "text-forest hover:text-meadow-dark hover:bg-meadow-tint bg-transparent",
+      "text-foreground-muted hover:text-foreground hover:bg-surface-muted bg-transparent",
     amber:
-      "bg-amber hover:bg-amber-alt text-white shadow-sm border border-amber/30",
-    dark: "bg-forest hover:bg-forest-2 text-white shadow-forest border border-white/10",
+      "bg-accent hover:opacity-90 text-white shadow-xs border border-transparent",
+    dark: "bg-surface-muted hover:bg-surface text-foreground border border-border",
     danger:
-      "bg-rose-600 hover:bg-rose-700 text-white shadow-sm border border-rose-500/40",
+      "bg-danger text-white hover:opacity-90 shadow-xs border border-transparent",
+    destructive:
+      "bg-danger text-white hover:opacity-90 shadow-xs border border-transparent",
   };
 
   return (

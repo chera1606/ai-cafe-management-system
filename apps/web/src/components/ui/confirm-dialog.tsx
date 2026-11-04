@@ -38,7 +38,8 @@ export function ConfirmDialog({
 
   if (!isOpen) return null;
 
-  const isReasonValid = !requireReason || reason.trim().length >= minReasonLength;
+  const isReasonValid =
+    !requireReason || reason.trim().length >= minReasonLength;
 
   const handleConfirm = async () => {
     if (requireReason && !isReasonValid) {
@@ -76,7 +77,10 @@ export function ConfirmDialog({
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="flex-1">
-            <h3 id="confirm-dialog-title" className="text-base font-bold text-forest dark:text-white">
+            <h3
+              id="confirm-dialog-title"
+              className="text-base font-bold text-forest dark:text-white"
+            >
               {title}
             </h3>
             <p className="text-xs text-sage dark:text-stone-400 mt-1 leading-relaxed">
@@ -110,11 +114,13 @@ export function ConfirmDialog({
             />
             {touched && !isReasonValid && (
               <p className="text-[11px] text-rose-500 mt-1">
-                Please enter at least {minReasonLength} characters for the immutable audit trail.
+                Please enter at least {minReasonLength} characters for the
+                immutable audit trail.
               </p>
             )}
             <p className="text-[10px] text-stone-400 dark:text-stone-500 mt-1">
-              Required by SRS Financial Audit Standard (BR-009). This reason is logged permanently.
+              Required by SRS Financial Audit Standard (BR-009). This reason is
+              logged permanently.
             </p>
           </div>
         )}

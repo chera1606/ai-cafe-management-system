@@ -8,15 +8,15 @@ import {
   Clock,
   Flame,
   HelpCircle,
-  Package,
-  RefreshCw,
   Truck,
-  UserCheck,
-  UserX,
 } from "lucide-react";
-import React from "react";
 
-export type StatusVariant = "success" | "warning" | "danger" | "info" | "neutral";
+export type StatusVariant =
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "neutral";
 
 interface StatusBadgeProps {
   status: string;
@@ -74,7 +74,8 @@ export function StatusBadge({
     case "URGENT":
     case "HIGH":
       determinedVariant = variant || "danger";
-      IconComponent = norm === "CANCELLED" || norm === "REFUNDED" ? Ban : AlertCircle;
+      IconComponent =
+        norm === "CANCELLED" || norm === "REFUNDED" ? Ban : AlertCircle;
       break;
 
     case "LOW":
@@ -96,21 +97,16 @@ export function StatusBadge({
   }
 
   const variantStyles: Record<StatusVariant, string> = {
-    success:
-      "bg-[rgba(72,168,83,0.12)] text-[#2e7d32] border-[rgba(72,168,83,0.25)] dark:bg-[rgba(72,168,83,0.2)] dark:text-[#66bb6a]",
-    warning:
-      "bg-[rgba(245,158,11,0.12)] text-[#b45309] border-[rgba(245,158,11,0.25)] dark:bg-[rgba(245,158,11,0.2)] dark:text-[#fbbf24]",
-    danger:
-      "bg-[rgba(239,68,68,0.12)] text-[#b91c1c] border-[rgba(239,68,68,0.25)] dark:bg-[rgba(239,68,68,0.2)] dark:text-[#f87171]",
-    info:
-      "bg-[rgba(59,130,246,0.12)] text-[#1d4ed8] border-[rgba(59,130,246,0.25)] dark:bg-[rgba(59,130,246,0.2)] dark:text-[#60a5fa]",
-    neutral:
-      "bg-stone-100 text-stone-700 border-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-700",
+    success: "bg-primary-tint text-primary-text border-primary/25",
+    warning: "bg-warning-tint text-warning-text border-warning/25",
+    danger: "bg-danger-tint text-danger-text border-danger/25",
+    info: "bg-info-tint text-info-text border-info/25",
+    neutral: "bg-surface-muted text-foreground-muted border-border",
   };
 
   const sizeStyles = {
-    sm: "px-2 py-0.5 text-[11px] gap-1",
-    md: "px-2.5 py-1 text-xs gap-1.5",
+    sm: "px-2 py-0.5 text-[11px] gap-1 rounded-md",
+    md: "px-2.5 py-1 text-xs gap-1.5 rounded-lg",
   };
 
   const formattedText = status
@@ -120,9 +116,16 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center font-medium border rounded-full select-none ${variantStyles[determinedVariant]} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center font-medium border select-none ${variantStyles[determinedVariant]} ${sizeStyles[size]} ${className}`}
     >
-      {showIcon && <IconComponent className={size === "sm" ? "w-3 h-3 shrink-0" : "w-3.5 h-3.5 shrink-0"} aria-hidden="true" />}
+      {showIcon && (
+        <IconComponent
+          className={
+            size === "sm" ? "w-3 h-3 shrink-0" : "w-3.5 h-3.5 shrink-0"
+          }
+          aria-hidden="true"
+        />
+      )}
       <span>{formattedText}</span>
     </span>
   );
