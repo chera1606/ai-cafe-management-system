@@ -6,6 +6,7 @@ import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { validateEnv } from "./common/config/env.schema";
 import { HealthModule } from "./health/health.module";
+import { AnalyticsModule } from "./modules/analytics";
 import { AuditModule } from "./modules/audit";
 import { AuthModule } from "./modules/auth/auth.module";
 import { CreditModule } from "./modules/credit";
@@ -15,6 +16,8 @@ import { MenuModule } from "./modules/menu";
 import { OrdersModule } from "./modules/orders";
 import { PaymentsModule } from "./modules/payments";
 import { ProcurementModule } from "./modules/procurement";
+import { StaffModule } from "./modules/staff";
+import { SupportModule } from "./modules/support";
 import { UsersModule } from "./modules/users/users.module";
 
 @Module({
@@ -40,6 +43,9 @@ import { UsersModule } from "./modules/users/users.module";
     InventoryModule,
     ProcurementModule,
     CreditModule,
+    SupportModule,
+    StaffModule,
+    AnalyticsModule,
     HealthModule,
   ],
   controllers: [AppController],

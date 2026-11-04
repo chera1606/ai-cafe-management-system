@@ -49,6 +49,9 @@ async function bootstrap() {
         "access-token",
       )
       .addTag("auth", "Authentication — register, login, 2FA, OAuth, sessions")
+      .addTag("staff", "Staff & Access Management — employees, roles, suspension")
+      .addTag("support", "Customer Support & Complaints — tickets, lifecycle, messages")
+      .addTag("analytics", "Financial, Tax & Operational Reporting")
       .addTag("health", "Health check")
       .build();
 
