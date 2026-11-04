@@ -8,10 +8,7 @@ import {
   IsUUID,
   MaxLength,
 } from "class-validator";
-import {
-  MOVEMENT_TYPES,
-  type MovementType,
-} from "./inventory-constants";
+import { MOVEMENT_TYPES, type MovementType } from "./inventory-constants";
 
 export class RecordStockMovementDto {
   @ApiProperty({
@@ -32,7 +29,8 @@ export class RecordStockMovementDto {
   movementType!: MovementType;
 
   @ApiProperty({
-    description: "Quantity changed (always positive number; direction determined by movementType)",
+    description:
+      "Quantity changed (always positive number; direction determined by movementType)",
     example: 10.0,
   })
   @IsNumber({ maxDecimalPlaces: 3 })
@@ -49,7 +47,8 @@ export class RecordStockMovementDto {
   unitCost?: number;
 
   @ApiPropertyOptional({
-    description: "Business reference type (e.g., SUPPLIER_INVOICE, MANUAL_COUNT, SPOILAGE, ORDER_CONSUMPTION)",
+    description:
+      "Business reference type (e.g., SUPPLIER_INVOICE, MANUAL_COUNT, SPOILAGE, ORDER_CONSUMPTION)",
     example: "SUPPLIER_INVOICE",
   })
   @IsOptional()
@@ -67,7 +66,8 @@ export class RecordStockMovementDto {
   batchReference?: string;
 
   @ApiPropertyOptional({
-    description: "Expiration date in ISO YYYY-MM-DD format for perishable tracking (FR-INV-007)",
+    description:
+      "Expiration date in ISO YYYY-MM-DD format for perishable tracking (FR-INV-007)",
     example: "2026-12-31",
   })
   @IsOptional()

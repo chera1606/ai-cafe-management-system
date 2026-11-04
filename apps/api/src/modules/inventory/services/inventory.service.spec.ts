@@ -1,7 +1,4 @@
-import {
-  BadRequestException,
-  NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuditService } from "../../audit/audit.service";
 import { InventoryService } from "./inventory.service";
@@ -55,8 +52,12 @@ describe("InventoryService", () => {
       const baristaResult = await service.findAll({ department: "BARISTA" });
       const kitchenResult = await service.findAll({ department: "KITCHEN" });
 
-      expect(baristaResult.items.every((i) => i.department === "BARISTA")).toBe(true);
-      expect(kitchenResult.items.every((i) => i.department === "KITCHEN")).toBe(true);
+      expect(baristaResult.items.every((i) => i.department === "BARISTA")).toBe(
+        true,
+      );
+      expect(kitchenResult.items.every((i) => i.department === "KITCHEN")).toBe(
+        true,
+      );
       expect(baristaResult.total + kitchenResult.total).toBeGreaterThan(0);
     });
 
@@ -70,7 +71,9 @@ describe("InventoryService", () => {
       const alerts = await service.getLowStockAlerts();
       expect(alerts.length).toBeGreaterThan(0);
       expect(
-        alerts.every((i) => i.status === "LOW_STOCK" || i.status === "OUT_OF_STOCK"),
+        alerts.every(
+          (i) => i.status === "LOW_STOCK" || i.status === "OUT_OF_STOCK",
+        ),
       ).toBe(true);
     });
 
@@ -103,7 +106,9 @@ describe("InventoryService", () => {
   describe("Stock Movements & Lifecycle", () => {
     it("should increase stock quantity on PURCHASE movement", async () => {
       const { items } = await service.findAll();
-      const item = items.find((i) => i.name.includes("Yirgacheffe Grade 1 Green Coffee Beans"))!;
+      const item = items.find((i) =>
+        i.name.includes("Yirgacheffe Grade 1 Green Coffee Beans"),
+      )!;
       const startQty = item.currentQuantity;
 
       const movement = await service.recordMovement({
@@ -119,7 +124,9 @@ describe("InventoryService", () => {
       expect(movement.quantity).toBe(10.0);
 
       const updated = await service.findById(item.id);
-      expect(updated.currentQuantity).toBe(Number((startQty + 10.0).toFixed(3)));
+      expect(updated.currentQuantity).toBe(
+        Number((startQty + 10.0).toFixed(3)),
+      );
       expect(mockAuditService.record).toHaveBeenCalled();
     });
 
@@ -136,7 +143,9 @@ describe("InventoryService", () => {
       });
 
       const afterConsumption = await service.findById(item.id);
-      expect(afterConsumption.currentQuantity).toBe(Number((startQty - 3.5).toFixed(3)));
+      expect(afterConsumption.currentQuantity).toBe(
+        Number((startQty - 3.5).toFixed(3)),
+      );
 
       await service.recordMovement({
         inventoryItemId: item.id,
@@ -215,7 +224,11 @@ describe("InventoryService", () => {
       const item = items.find((i) => i.currentQuantity > 10)!;
 
       const actualCount = 15.0;
-      const movement = await service.reconcileItem(item.id, actualCount, "Weekly physical audit");
+      const movement = await service.reconcileItem(
+        item.id,
+        actualCount,
+        "Weekly physical audit",
+      );
 
       expect(movement.referenceType).toBe("PHYSICAL_AUDIT_RECONCILIATION");
       const reconciled = await service.findById(item.id);
@@ -226,9 +239,9 @@ describe("InventoryService", () => {
       const { items } = await service.findAll();
       const item = items[0]!;
 
-      await expect(
-        service.reconcileItem(item.id, -2),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.reconcileItem(item.id, -2)).rejects.toThrow(
+        BadRequestException,
+      );
 
       await expect(
         service.reconcileItem(item.id, item.currentQuantity),
@@ -265,10 +278,14 @@ describe("InventoryService", () => {
 
       expect(waste.id).toBeDefined();
       expect(waste.reason).toBe("SPOILED");
-      expect(waste.estimatedCost).toBe(Number((2.0 * item.unitCost).toFixed(2)));
+      expect(waste.estimatedCost).toBe(
+        Number((2.0 * item.unitCost).toFixed(2)),
+      );
 
       const updated = await service.findById(item.id);
-      expect(updated.currentQuantity).toBe(Number((initialQty - 2.0).toFixed(3)));
+      expect(updated.currentQuantity).toBe(
+        Number((initialQty - 2.0).toFixed(3)),
+      );
       expect(mockAuditService.record).toHaveBeenCalled();
     });
 
@@ -306,7 +323,9 @@ describe("InventoryService", () => {
 
   describe("Recipe Formulation & Consumption (FR-RECIPE-001, FR-RECIPE-002)", () => {
     it("should calculate recipe production cost based on ingredient unit costs", async () => {
-      const cost = await service.getRecipeCost("11111111-0000-0000-0000-000000000001");
+      const cost = await service.getRecipeCost(
+        "11111111-0000-0000-0000-000000000001",
+      );
       expect(cost.name).toBe("Ceremonial Yirgacheffe Pour-Over");
       expect(cost.ingredients.length).toBe(1);
       expect(cost.totalProductionCost).toBeGreaterThan(0);

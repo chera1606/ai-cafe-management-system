@@ -48,7 +48,9 @@ export class InventoryController {
       try {
         const token = authHeader.split(" ")[1];
         if (token) {
-          const decoded = this.jwtService.decode(token) as { sub?: string } | null;
+          const decoded = this.jwtService.decode(token) as {
+            sub?: string;
+          } | null;
           if (decoded?.sub) return decoded.sub;
         }
       } catch {
@@ -59,9 +61,13 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Retrieve inventory items with filtering by department, status, and search query",
+    summary:
+      "Retrieve inventory items with filtering by department, status, and search query",
   })
-  @ApiResponse({ status: 200, description: "Inventory items retrieved successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Inventory items retrieved successfully",
+  })
   @Public()
   @Get()
   async getInventory(@Query() query: InventoryQueryDto) {
@@ -69,9 +75,13 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Retrieve low-stock and out-of-stock items requiring replenishment (FR-INV-006)",
+    summary:
+      "Retrieve low-stock and out-of-stock items requiring replenishment (FR-INV-006)",
   })
-  @ApiResponse({ status: 200, description: "Critical stock alerts retrieved successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Critical stock alerts retrieved successfully",
+  })
   @Public()
   @Get("alerts/low-stock")
   async getLowStockAlerts() {
@@ -81,7 +91,10 @@ export class InventoryController {
   @ApiOperation({
     summary: "Retrieve live stock valuation and metric counters (FR-INV-009)",
   })
-  @ApiResponse({ status: 200, description: "Inventory metrics retrieved successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Inventory metrics retrieved successfully",
+  })
   @Public()
   @Get("metrics")
   async getMetrics() {
@@ -89,9 +102,13 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Retrieve waste incident records with department and reason filters (FR-WASTE-001, FR-WASTE-004)",
+    summary:
+      "Retrieve waste incident records with department and reason filters (FR-WASTE-001, FR-WASTE-004)",
   })
-  @ApiResponse({ status: 200, description: "Waste records retrieved successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Waste records retrieved successfully",
+  })
   @Public()
   @Get("waste/records")
   async getWasteRecords(
@@ -102,9 +119,13 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Retrieve aggregated waste financial analytics and reason distribution (FR-WASTE-003, FR-WASTE-004)",
+    summary:
+      "Retrieve aggregated waste financial analytics and reason distribution (FR-WASTE-003, FR-WASTE-004)",
   })
-  @ApiResponse({ status: 200, description: "Waste analytics generated successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Waste analytics generated successfully",
+  })
   @Public()
   @Get("waste/analytics")
   async getWasteAnalytics() {
@@ -112,10 +133,17 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Record inventory waste with categorized reason and cost calculation (FR-WASTE-001, FR-WASTE-002, FR-WASTE-003)",
+    summary:
+      "Record inventory waste with categorized reason and cost calculation (FR-WASTE-001, FR-WASTE-002, FR-WASTE-003)",
   })
-  @ApiResponse({ status: 201, description: "Waste recorded and inventory deducted" })
-  @ApiResponse({ status: 400, description: "Invalid waste parameters or non-positive quantity" })
+  @ApiResponse({
+    status: 201,
+    description: "Waste recorded and inventory deducted",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid waste parameters or non-positive quantity",
+  })
   @Public()
   @Post("waste")
   async recordWaste(@Body() dto: RecordWasteDto, @Req() req: Request) {
@@ -124,9 +152,13 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Automatically deplete ingredient inventory based on recipe ratios from order sales (FR-RECIPE-002)",
+    summary:
+      "Automatically deplete ingredient inventory based on recipe ratios from order sales (FR-RECIPE-002)",
   })
-  @ApiResponse({ status: 201, description: "Recipe-based consumption deducted successfully" })
+  @ApiResponse({
+    status: 201,
+    description: "Recipe-based consumption deducted successfully",
+  })
   @Public()
   @Post("recipes/consume")
   async depleteRecipe(@Body() dto: DepleteOrderRecipeDto, @Req() req: Request) {
@@ -135,7 +167,8 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Retrieve recipe ingredient cost breakdown and margins for a menu item (FR-RECIPE-001)",
+    summary:
+      "Retrieve recipe ingredient cost breakdown and margins for a menu item (FR-RECIPE-001)",
   })
   @ApiParam({ name: "menuItemId", description: "UUID of the menu item" })
   @ApiResponse({ status: 200, description: "Recipe cost breakdown calculated" })
@@ -160,7 +193,10 @@ export class InventoryController {
   @ApiOperation({
     summary: "Register a new inventory item and starting balance (FR-INV-001)",
   })
-  @ApiResponse({ status: 201, description: "Inventory item created successfully" })
+  @ApiResponse({
+    status: 201,
+    description: "Inventory item created successfully",
+  })
   @Public()
   @Post()
   async createItem(@Body() dto: CreateInventoryItemDto, @Req() req: Request) {
@@ -169,14 +205,24 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Record stock movements including purchases, waste, usage, and adjustments (FR-INV-003, FR-INV-004)",
+    summary:
+      "Record stock movements including purchases, waste, usage, and adjustments (FR-INV-003, FR-INV-004)",
   })
-  @ApiResponse({ status: 201, description: "Stock movement recorded successfully" })
-  @ApiResponse({ status: 400, description: "Invalid quantity or movement parameters" })
+  @ApiResponse({
+    status: 201,
+    description: "Stock movement recorded successfully",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Invalid quantity or movement parameters",
+  })
   @ApiResponse({ status: 404, description: "Inventory item not found" })
   @Public()
   @Post("movements")
-  async recordMovement(@Body() dto: RecordStockMovementDto, @Req() req: Request) {
+  async recordMovement(
+    @Body() dto: RecordStockMovementDto,
+    @Req() req: Request,
+  ) {
     const actorId = this.extractActorId(req);
     return this.inventoryService.recordMovement(dto, actorId);
   }
@@ -185,7 +231,10 @@ export class InventoryController {
     summary: "Perform physical stock count reconciliation (FR-INV-008)",
   })
   @ApiParam({ name: "id", description: "UUID of the inventory item" })
-  @ApiResponse({ status: 200, description: "Reconciliation adjustment recorded" })
+  @ApiResponse({
+    status: 200,
+    description: "Reconciliation adjustment recorded",
+  })
   @Public()
   @Post(":id/reconcile")
   async reconcileItem(
@@ -199,10 +248,14 @@ export class InventoryController {
   }
 
   @ApiOperation({
-    summary: "Update inventory thresholds, department, and supplier information (FR-INV-005, FR-INV-006)",
+    summary:
+      "Update inventory thresholds, department, and supplier information (FR-INV-005, FR-INV-006)",
   })
   @ApiParam({ name: "id", description: "UUID of the inventory item" })
-  @ApiResponse({ status: 200, description: "Inventory item updated successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Inventory item updated successfully",
+  })
   @Public()
   @Patch(":id")
   async updateItem(

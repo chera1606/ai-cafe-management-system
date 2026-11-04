@@ -178,11 +178,7 @@ describe("InventoryController", () => {
 
   it("should update item settings", async () => {
     const req = { headers: {} } as any;
-    await controller.updateItem(
-      mockItem.id,
-      { reorderLevel: 20 },
-      req,
-    );
+    await controller.updateItem(mockItem.id, { reorderLevel: 20 }, req);
 
     expect(mockInventoryService.updateItem).toHaveBeenCalledWith(
       mockItem.id,
@@ -220,13 +216,17 @@ describe("InventoryController", () => {
     const req = { headers: {} } as any;
     await controller.depleteRecipe(
       {
-        items: [{ menuItemId: "11111111-2222-3333-4444-555555555555", quantity: 2 }],
+        items: [
+          { menuItemId: "11111111-2222-3333-4444-555555555555", quantity: 2 },
+        ],
       },
       req,
     );
     expect(mockInventoryService.depleteStockByRecipe).toHaveBeenCalled();
 
-    const cost = await controller.getRecipeCost("11111111-2222-3333-4444-555555555555");
+    const cost = await controller.getRecipeCost(
+      "11111111-2222-3333-4444-555555555555",
+    );
     expect(cost.totalProductionCost).toBe(0.26);
   });
 });

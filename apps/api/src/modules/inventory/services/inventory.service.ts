@@ -1,12 +1,4 @@
 import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  Logger,
-  NotFoundException,
-} from "@nestjs/common";
-import { and, desc, eq, sql } from "drizzle-orm";
-import {
   type Database,
   departments,
   ingredients,
@@ -15,6 +7,14 @@ import {
   stockMovements,
   wasteRecords,
 } from "@cafe/db";
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { AuditService } from "../../audit/audit.service";
 import { DATABASE_TOKEN } from "../../database/database.constants";
 import {
@@ -544,13 +544,18 @@ export class InventoryService {
       ],
     });
 
-    this.logger.log(`Initialized dev pantry with ${pantrySeeds.length} specialty items.`);
+    this.logger.log(
+      `Initialized dev pantry with ${pantrySeeds.length} specialty items.`,
+    );
   }
 
   /**
    * Evaluates the item's current stock status dynamically.
    */
-  private computeStatus(quantity: number, reorderLevel: number): InventoryStatus {
+  private computeStatus(
+    quantity: number,
+    reorderLevel: number,
+  ): InventoryStatus {
     if (quantity <= 0) return "OUT_OF_STOCK";
     if (quantity <= reorderLevel) return "LOW_STOCK";
     return "IN_STOCK";
@@ -589,9 +594,11 @@ export class InventoryService {
           const qty = Number(row.currentQuantity) || 0;
           const reorder = Number(row.reorderLevel) || 0;
           const status = this.computeStatus(qty, reorder);
-          const dept = (row.departmentName?.toUpperCase() === "KITCHEN"
-            ? "KITCHEN"
-            : "BARISTA") as InventoryDepartment;
+          const dept = (
+            row.departmentName?.toUpperCase() === "KITCHEN"
+              ? "KITCHEN"
+              : "BARISTA"
+          ) as InventoryDepartment;
 
           return {
             id: row.id,
@@ -613,7 +620,9 @@ export class InventoryService {
 
         // Apply filters
         if (query.department && query.department !== "ALL") {
-          mapped = mapped.filter((item) => item.department === query.department);
+          mapped = mapped.filter(
+            (item) => item.department === query.department,
+          );
         }
         if (query.status) {
           mapped = mapped.filter((item) => item.status === query.status);
@@ -680,8 +689,10 @@ export class InventoryService {
     return items
       .filter((i) => i.status === "LOW_STOCK" || i.status === "OUT_OF_STOCK")
       .sort((a, b) => {
-        const ratioA = a.reorderLevel > 0 ? a.currentQuantity / a.reorderLevel : 0;
-        const ratioB = b.reorderLevel > 0 ? b.currentQuantity / b.reorderLevel : 0;
+        const ratioA =
+          a.reorderLevel > 0 ? a.currentQuantity / a.reorderLevel : 0;
+        const ratioB =
+          b.reorderLevel > 0 ? b.currentQuantity / b.reorderLevel : 0;
         return ratioA - ratioB;
       });
   }
@@ -810,7 +821,9 @@ export class InventoryService {
     }
 
     if (dto.quantity <= 0) {
-      throw new BadRequestException("Movement quantity must be greater than zero.");
+      throw new BadRequestException(
+        "Movement quantity must be greater than zero.",
+      );
     }
 
     const previousQuantity = item.currentQuantity;
@@ -827,7 +840,10 @@ export class InventoryService {
       case "CONSUMPTION":
       case "WASTE":
       case "ADJUSTMENT_OUT":
-        newQuantity = Math.max(0, Number((previousQuantity - dto.quantity).toFixed(3)));
+        newQuantity = Math.max(
+          0,
+          Number((previousQuantity - dto.quantity).toFixed(3)),
+        );
         break;
 
       case "TRANSFER":
@@ -858,7 +874,11 @@ export class InventoryService {
       quantity: dto.quantity,
       unitCost,
       totalCost,
-      referenceType: dto.referenceType || (dto.movementType === "PURCHASE" ? "SUPPLIER_INVOICE" : "MANUAL_ADJUSTMENT"),
+      referenceType:
+        dto.referenceType ||
+        (dto.movementType === "PURCHASE"
+          ? "SUPPLIER_INVOICE"
+          : "MANUAL_ADJUSTMENT"),
       batchReference: dto.batchReference ?? null,
       expirationDate: dto.expirationDate ?? null,
       notes: dto.notes ?? null,
@@ -906,7 +926,9 @@ export class InventoryService {
       const batch: InventoryBatchEntity = {
         id: batchId,
         inventoryItemId: item.id,
-        batchReference: dto.batchReference || `BATCH-${Date.now().toString(36).toUpperCase()}`,
+        batchReference:
+          dto.batchReference ||
+          `BATCH-${Date.now().toString(36).toUpperCase()}`,
         quantity: dto.quantity,
         unitCost,
         receivedAt: now,
@@ -964,7 +986,8 @@ export class InventoryService {
       item.supplier = dto.supplier;
     }
 
-    item.status = dto.status || this.computeStatus(item.currentQuantity, item.reorderLevel);
+    item.status =
+      dto.status || this.computeStatus(item.currentQuantity, item.reorderLevel);
     item.updatedAt = new Date();
 
     try {
@@ -1011,15 +1034,20 @@ export class InventoryService {
     }
 
     if (actualCount < 0) {
-      throw new BadRequestException("Actual physical count cannot be negative.");
+      throw new BadRequestException(
+        "Actual physical count cannot be negative.",
+      );
     }
 
     const variance = Number((actualCount - item.currentQuantity).toFixed(3));
     if (variance === 0) {
-      throw new BadRequestException("Actual count matches system quantity exactly. No adjustment required.");
+      throw new BadRequestException(
+        "Actual count matches system quantity exactly. No adjustment required.",
+      );
     }
 
-    const movementType: MovementType = variance > 0 ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT";
+    const movementType: MovementType =
+      variance > 0 ? "ADJUSTMENT_IN" : "ADJUSTMENT_OUT";
     const quantity = Math.abs(variance);
 
     return this.recordMovement(
@@ -1028,7 +1056,9 @@ export class InventoryService {
         movementType,
         quantity,
         referenceType: "PHYSICAL_AUDIT_RECONCILIATION",
-        notes: notes || `Reconciled from ${item.currentQuantity} ${item.unitOfMeasure} to actual count ${actualCount} ${item.unitOfMeasure}`,
+        notes:
+          notes ||
+          `Reconciled from ${item.currentQuantity} ${item.unitOfMeasure} to actual count ${actualCount} ${item.unitOfMeasure}`,
       },
       actorId,
     );
@@ -1043,11 +1073,15 @@ export class InventoryService {
   ): Promise<WasteRecordEntity> {
     const item = this.devItemsStore.get(dto.inventoryItemId);
     if (!item) {
-      throw new NotFoundException(`Inventory item ${dto.inventoryItemId} not found.`);
+      throw new NotFoundException(
+        `Inventory item ${dto.inventoryItemId} not found.`,
+      );
     }
 
     if (dto.quantity <= 0) {
-      throw new BadRequestException("Wasted quantity must be greater than zero.");
+      throw new BadRequestException(
+        "Wasted quantity must be greater than zero.",
+      );
     }
 
     const estimatedCost = Number((dto.quantity * item.unitCost).toFixed(2));
@@ -1133,7 +1167,9 @@ export class InventoryService {
       records = records.filter((r) => r.reason === reason);
     }
 
-    return records.sort((a, b) => b.recordedAt.getTime() - a.recordedAt.getTime());
+    return records.sort(
+      (a, b) => b.recordedAt.getTime() - a.recordedAt.getTime(),
+    );
   }
 
   /**
@@ -1157,7 +1193,9 @@ export class InventoryService {
       // Reason breakdown
       const reasonEntry = byReason[r.reason] ?? { count: 0, cost: 0 };
       reasonEntry.count += 1;
-      reasonEntry.cost = Number((reasonEntry.cost + r.estimatedCost).toFixed(2));
+      reasonEntry.cost = Number(
+        (reasonEntry.cost + r.estimatedCost).toFixed(2),
+      );
       byReason[r.reason] = reasonEntry;
 
       // Department breakdown
@@ -1224,7 +1262,9 @@ export class InventoryService {
   async getRecipeCost(menuItemId: string): Promise<RecipeCostBreakdown> {
     const recipe = this.devRecipesStore.get(menuItemId);
     if (!recipe) {
-      throw new NotFoundException(`No recipe formulation found for menu item ${menuItemId}.`);
+      throw new NotFoundException(
+        `No recipe formulation found for menu item ${menuItemId}.`,
+      );
     }
 
     let totalCost = 0;
