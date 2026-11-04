@@ -1,14 +1,6 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DataTable } from "@/components/ui/data-table";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { formatDate, formatDateTime, formatETB } from "@/lib/formatters";
-import { calculateExpectedClosing, calculateVariance } from "@/lib/reconciliation";
-import { dashboardService } from "@/services/dashboard-service";
-import { type InventoryItem, type StockMovement } from "@/services/mock-data";
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -22,17 +14,31 @@ import {
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DataTable } from "@/components/ui/data-table";
+import { SideDrawer } from "@/components/ui/side-drawer";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatDate, formatDateTime, formatETB } from "@/lib/formatters";
+import {
+  calculateExpectedClosing,
+  calculateVariance,
+} from "@/lib/reconciliation";
+import { dashboardService } from "@/services/dashboard-service";
+import type { InventoryItem, StockMovement } from "@/services/mock-data";
 
 export default function InventoryPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
-  const [activeTab, setActiveTab] = useState<"ITEMS" | "MOVEMENTS" | "RECONCILIATION">("ITEMS");
+  const [activeTab, setActiveTab] = useState<
+    "ITEMS" | "MOVEMENTS" | "RECONCILIATION"
+  >("ITEMS");
   const [isLoading, setIsLoading] = useState(true);
 
   // Stock Adjustment State
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
-  const [selectedItemForAdjust, setSelectedItemForAdjust] = useState<InventoryItem | null>(null);
+  const [selectedItemForAdjust, setSelectedItemForAdjust] =
+    useState<InventoryItem | null>(null);
   const [adjustQuantity, setAdjustQuantity] = useState<number>(0);
 
   // Waste Log State
@@ -47,7 +53,9 @@ export default function InventoryPage() {
   const [purchaseItemId, setPurchaseItemId] = useState("");
   const [purchaseQty, setPurchaseQty] = useState(10);
   const [purchaseUnitCost, setPurchaseUnitCost] = useState(100);
-  const [purchaseSupplier, setPurchaseSupplier] = useState("Oromia Coffee Cooperative");
+  const [purchaseSupplier, setPurchaseSupplier] = useState(
+    "Oromia Coffee Cooperative",
+  );
 
   // Reconciliation calculation state
   const [reconOpening, setReconOpening] = useState(120);
@@ -57,7 +65,7 @@ export default function InventoryPage() {
   const [reconAdjustments, setReconAdjustments] = useState(-2);
   const [reconActualCount, setReconActualCount] = useState(99);
 
-  const fetchInventory = async () => {
+  const fetchInventory = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await dashboardService.getInventory();
@@ -71,11 +79,11 @@ export default function InventoryPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchInventory();
-  }, []);
+  }, [fetchInventory]);
 
   // Handle Adjustment with mandatory audit justification
   const handleConfirmAdjust = async (reason?: string) => {
@@ -84,9 +92,11 @@ export default function InventoryPage() {
       const updated = await dashboardService.adjustStock(
         selectedItemForAdjust.id,
         adjustQuantity,
-        reason
+        reason,
       );
-      setInventory((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+      setInventory((prev) =>
+        prev.map((i) => (i.id === updated.id ? updated : i)),
+      );
       setIsAdjustModalOpen(false);
       setSelectedItemForAdjust(null);
       toast.success(`Inventory stock adjusted for ${updated.name}`);
@@ -100,9 +110,17 @@ export default function InventoryPage() {
     const item = inventory.find((i) => i.id === wasteItemId);
     if (!item) return;
     // Deduct stock
-    dashboardService.adjustStock(item.id, -wasteQty, `WASTE: ${wasteReason} — ${wasteNotes}`);
+    dashboardService.adjustStock(
+      item.id,
+      -wasteQty,
+      `WASTE: ${wasteReason} — ${wasteNotes}`,
+    );
     setInventory((prev) =>
-      prev.map((i) => (i.id === item.id ? { ...i, currentStock: Math.max(0, i.currentStock - wasteQty) } : i))
+      prev.map((i) =>
+        i.id === item.id
+          ? { ...i, currentStock: Math.max(0, i.currentStock - wasteQty) }
+          : i,
+      ),
     );
     setIsWasteDrawerOpen(false);
     toast.success(`Logged ${wasteQty} ${item.unit} waste for ${item.name}`);
@@ -112,9 +130,17 @@ export default function InventoryPage() {
   const handleLogPurchase = () => {
     const item = inventory.find((i) => i.id === purchaseItemId);
     if (!item) return;
-    dashboardService.adjustStock(item.id, purchaseQty, `PURCHASE RECEIPT from ${purchaseSupplier}`);
+    dashboardService.adjustStock(
+      item.id,
+      purchaseQty,
+      `PURCHASE RECEIPT from ${purchaseSupplier}`,
+    );
     setInventory((prev) =>
-      prev.map((i) => (i.id === item.id ? { ...i, currentStock: i.currentStock + purchaseQty } : i))
+      prev.map((i) =>
+        i.id === item.id
+          ? { ...i, currentStock: i.currentStock + purchaseQty }
+          : i,
+      ),
     );
     setIsPurchaseDrawerOpen(false);
     toast.success(`Received ${purchaseQty} ${item.unit} for ${item.name}`);
@@ -129,7 +155,10 @@ export default function InventoryPage() {
     adjustments: reconAdjustments,
   });
 
-  const { variance, isBalanced } = calculateVariance(reconActualCount, expectedClosing);
+  const { variance, isBalanced } = calculateVariance(
+    reconActualCount,
+    expectedClosing,
+  );
 
   // Table Columns
   const columns: ColumnDef<InventoryItem>[] = useMemo(
@@ -151,7 +180,9 @@ export default function InventoryPage() {
             <span className="font-bold text-forest dark:text-white block">
               {row.original.name}
             </span>
-            <span className="text-[10px] text-sage">{row.original.supplier}</span>
+            <span className="text-[10px] text-sage">
+              {row.original.supplier}
+            </span>
           </div>
         ),
       },
@@ -194,7 +225,9 @@ export default function InventoryPage() {
       {
         accessorKey: "status",
         header: "Stock Status",
-        cell: ({ row }) => <StatusBadge status={row.original.status} size="sm" />,
+        cell: ({ row }) => (
+          <StatusBadge status={row.original.status} size="sm" />
+        ),
       },
       {
         id: "actions",
@@ -215,7 +248,7 @@ export default function InventoryPage() {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -227,7 +260,8 @@ export default function InventoryPage() {
             Inventory & Supply Ledger
           </h1>
           <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            Raw materials, batch expiry, append-only stock movement ledgers, and reconciliation.
+            Raw materials, batch expiry, append-only stock movement ledgers, and
+            reconciliation.
           </p>
         </div>
 
@@ -290,7 +324,8 @@ export default function InventoryPage() {
                 Physical Stock Reconciliation Calculator
               </h2>
               <p className="text-xs text-sage mt-1">
-                Authoritative Equation: Closing = Opening + Purchases − Consumption − Waste ± Adjustments (SRS BR-009)
+                Authoritative Equation: Closing = Opening + Purchases −
+                Consumption − Waste ± Adjustments (SRS BR-009)
               </p>
             </div>
 
@@ -397,8 +432,14 @@ export default function InventoryPage() {
                       : "bg-rose-50 text-rose-600 border border-rose-200"
                   }`}
                 >
-                  {isBalanced ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
-                  {isBalanced ? "Balanced (Zero Discrepancy)" : "Variance Detected"}
+                  {isBalanced ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4" />
+                  )}
+                  {isBalanced
+                    ? "Balanced (Zero Discrepancy)"
+                    : "Variance Detected"}
                 </span>
               </div>
             </div>
@@ -410,13 +451,16 @@ export default function InventoryPage() {
             </h3>
             <div className="space-y-2.5 text-xs text-sage leading-relaxed">
               <p>
-                <strong>BR-009 Append-Only Rule:</strong> Historical stock logs can never be deleted or modified.
+                <strong>BR-009 Append-Only Rule:</strong> Historical stock logs
+                can never be deleted or modified.
               </p>
               <p>
-                <strong>Shrinkage Variance:</strong> Discrepancies greater than 2% require mandatory manager sign-off with audit notes.
+                <strong>Shrinkage Variance:</strong> Discrepancies greater than
+                2% require mandatory manager sign-off with audit notes.
               </p>
               <p>
-                <strong>Recipe Auto-Deduction:</strong> Each POS sale fires BOM deductions automatically upon ticket confirmation.
+                <strong>Recipe Auto-Deduction:</strong> Each POS sale fires BOM
+                deductions automatically upon ticket confirmation.
               </p>
             </div>
           </div>
@@ -467,7 +511,9 @@ export default function InventoryPage() {
       >
         <div className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Select Item</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Select Item
+            </label>
             <select
               value={wasteItemId}
               onChange={(e) => setWasteItemId(e.target.value)}
@@ -483,7 +529,9 @@ export default function InventoryPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Quantity Lost</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Quantity Lost
+              </label>
               <input
                 type="number"
                 value={wasteQty}
@@ -492,22 +540,32 @@ export default function InventoryPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Reason Category</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Reason Category
+              </label>
               <select
                 value={wasteReason}
                 onChange={(e) => setWasteReason(e.target.value)}
                 className="w-full p-2.5 rounded-xl border border-border dark:border-[#283a2d] font-bold"
               >
-                <option value="EXPIRATION_SPOILAGE">Expiration / Spoilage</option>
+                <option value="EXPIRATION_SPOILAGE">
+                  Expiration / Spoilage
+                </option>
                 <option value="PREPARATION_SPILL">Prep Spill / Dropped</option>
-                <option value="OVER_EXTRACTION_BURNT">Burnt / Failed Extraction</option>
-                <option value="DEFECTIVE_BATCH">Defective Supplier Batch</option>
+                <option value="OVER_EXTRACTION_BURNT">
+                  Burnt / Failed Extraction
+                </option>
+                <option value="DEFECTIVE_BATCH">
+                  Defective Supplier Batch
+                </option>
               </select>
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Audit Notes</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Audit Notes
+            </label>
             <textarea
               rows={3}
               value={wasteNotes}
@@ -546,7 +604,9 @@ export default function InventoryPage() {
       >
         <div className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Select Item</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Select Item
+            </label>
             <select
               value={purchaseItemId}
               onChange={(e) => setPurchaseItemId(e.target.value)}
@@ -562,7 +622,9 @@ export default function InventoryPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Quantity Received</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Quantity Received
+              </label>
               <input
                 type="number"
                 value={purchaseQty}
@@ -571,7 +633,9 @@ export default function InventoryPage() {
               />
             </div>
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Unit Cost (ETB)</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Unit Cost (ETB)
+              </label>
               <input
                 type="number"
                 value={purchaseUnitCost}
@@ -582,7 +646,9 @@ export default function InventoryPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Supplier Name</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Supplier Name
+            </label>
             <input
               type="text"
               value={purchaseSupplier}

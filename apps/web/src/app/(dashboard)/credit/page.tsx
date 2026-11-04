@@ -1,13 +1,5 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { StatGauge } from "@/components/ui/stat-gauge";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { createCreditAccount } from "@/lib/credit-api";
-import { formatDate, formatDateTime, formatETB } from "@/lib/formatters";
-import { dashboardService } from "@/services/dashboard-service";
-import { type CustomerCreditAccount } from "@/services/mock-data";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -22,12 +14,22 @@ import {
   User,
   X,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { SideDrawer } from "@/components/ui/side-drawer";
+import { StatGauge } from "@/components/ui/stat-gauge";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { createCreditAccount } from "@/lib/credit-api";
+import { formatDate, formatDateTime, formatETB } from "@/lib/formatters";
+import { dashboardService } from "@/services/dashboard-service";
+import type { CustomerCreditAccount } from "@/services/mock-data";
 
 export default function CreditAccountsPage() {
   const [customers, setCustomers] = useState<CustomerCreditAccount[]>([]);
-  const [selectedCust, setSelectedCust] = useState<CustomerCreditAccount | null>(null);
+  const [selectedCust, setSelectedCust] =
+    useState<CustomerCreditAccount | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Partial Payment Modal State
@@ -72,7 +74,7 @@ export default function CreditAccountsPage() {
     }
   };
 
-  const fetchAccounts = async () => {
+  const fetchAccounts = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await dashboardService.getCustomers();
@@ -85,11 +87,11 @@ export default function CreditAccountsPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchAccounts();
-  }, []);
+  }, [fetchAccounts]);
 
   // Record Partial Payment
   const handleRecordPayment = async () => {
@@ -98,12 +100,16 @@ export default function CreditAccountsPage() {
       const updated = await dashboardService.recordCreditPayment(
         selectedCust.id,
         payAmount,
-        payRef
+        payRef,
       );
-      setCustomers((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      setCustomers((prev) =>
+        prev.map((c) => (c.id === updated.id ? updated : c)),
+      );
       setSelectedCust(updated);
       setIsPaymentModalOpen(false);
-      toast.success(`Payment of ${formatETB(payAmount)} credited to ${updated.customerName}!`);
+      toast.success(
+        `Payment of ${formatETB(payAmount)} credited to ${updated.customerName}!`,
+      );
     } catch (e: any) {
       toast.error(e.message || "Failed to record payment");
     }
@@ -116,9 +122,11 @@ export default function CreditAccountsPage() {
       const updated = await dashboardService.adjustCreditBalance(
         selectedCust.id,
         adjustAmountDelta,
-        reason
+        reason,
       );
-      setCustomers((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      setCustomers((prev) =>
+        prev.map((c) => (c.id === updated.id ? updated : c)),
+      );
       setSelectedCust(updated);
       setIsAdjustmentModalOpen(false);
       toast.success(`Audit adjustment applied to ${updated.customerName}`);
@@ -128,10 +136,17 @@ export default function CreditAccountsPage() {
   };
 
   if (isLoading || !selectedCust) {
-    return <div className="py-20 text-center text-xs text-sage">Loading financial ledgers...</div>;
+    return (
+      <div className="py-20 text-center text-xs text-sage">
+        Loading financial ledgers...
+      </div>
+    );
   }
 
-  const totalOutstandingAll = customers.reduce((s, c) => s + c.currentBalance, 0);
+  const totalOutstandingAll = customers.reduce(
+    (s, c) => s + c.currentBalance,
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -142,7 +157,8 @@ export default function CreditAccountsPage() {
             Customer Credit & Running Ledgers
           </h1>
           <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            FR-CREDIT-001..007: Approved credit lines, running debt ledger, and audit-governed adjustments.
+            FR-CREDIT-001..007: Approved credit lines, running debt ledger, and
+            audit-governed adjustments.
           </p>
         </div>
 
@@ -204,7 +220,9 @@ export default function CreditAccountsPage() {
                     <span className="text-sage">Balance:</span>
                     <span
                       className={`font-black tabular-nums ${
-                        c.currentBalance > 0 ? "text-amber-600 dark:text-amber-400" : "text-meadow-dark"
+                        c.currentBalance > 0
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-meadow-dark"
                       }`}
                     >
                       {formatETB(c.currentBalance)}
@@ -238,7 +256,12 @@ export default function CreditAccountsPage() {
                 <StatusBadge status={selectedCust.status} />
               </div>
               <p className="text-xs text-sage mt-1">
-                Account: <span className="font-mono font-bold">{selectedCust.customerId}</span> · Terms: {selectedCust.paymentTermsDays} Net Days · Phone: {selectedCust.phone}
+                Account:{" "}
+                <span className="font-mono font-bold">
+                  {selectedCust.customerId}
+                </span>{" "}
+                · Terms: {selectedCust.paymentTermsDays} Net Days · Phone:{" "}
+                {selectedCust.phone}
               </p>
             </div>
 
@@ -296,7 +319,8 @@ export default function CreditAccountsPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-xs uppercase tracking-wider text-sage">
-                Running Transaction Ledger ({selectedCust.ledger.length} entries)
+                Running Transaction Ledger ({selectedCust.ledger.length}{" "}
+                entries)
               </h3>
               <span className="text-[11px] text-sage">
                 Immutable chronologic accounting
@@ -311,7 +335,9 @@ export default function CreditAccountsPage() {
                     <th className="p-3 font-semibold">Type</th>
                     <th className="p-3 font-semibold">Reference</th>
                     <th className="p-3 font-semibold text-right">Amount</th>
-                    <th className="p-3 font-semibold text-right">Balance After</th>
+                    <th className="p-3 font-semibold text-right">
+                      Balance After
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 dark:divide-[#283a2d]">
@@ -324,15 +350,17 @@ export default function CreditAccountsPage() {
                   ) : (
                     selectedCust.ledger.map((entry) => (
                       <tr key={entry.id} className="hover:bg-stone-50/50">
-                        <td className="p-3 text-sage tabular-nums">{entry.date}</td>
+                        <td className="p-3 text-sage tabular-nums">
+                          {entry.date}
+                        </td>
                         <td className="p-3">
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                               entry.type === "PAYMENT"
                                 ? "bg-meadow-tint text-meadow-dark"
                                 : entry.type === "CHARGE"
-                                ? "bg-amber-50 text-amber-700"
-                                : "bg-blue-50 text-blue-700"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-blue-50 text-blue-700"
                             }`}
                           >
                             {entry.type}
@@ -341,15 +369,21 @@ export default function CreditAccountsPage() {
                         <td className="p-3 font-mono font-medium text-forest dark:text-stone-300">
                           {entry.reference}
                           {entry.reason && (
-                            <p className="text-[10px] text-sage mt-0.5">{entry.reason}</p>
+                            <p className="text-[10px] text-sage mt-0.5">
+                              {entry.reason}
+                            </p>
                           )}
                         </td>
                         <td
                           className={`p-3 text-right font-bold tabular-nums ${
-                            entry.type === "PAYMENT" ? "text-meadow-dark" : "text-forest dark:text-white"
+                            entry.type === "PAYMENT"
+                              ? "text-meadow-dark"
+                              : "text-forest dark:text-white"
                           }`}
                         >
-                          {entry.type === "PAYMENT" ? `−${formatETB(entry.amount)}` : `+${formatETB(entry.amount)}`}
+                          {entry.type === "PAYMENT"
+                            ? `−${formatETB(entry.amount)}`
+                            : `+${formatETB(entry.amount)}`}
                         </td>
                         <td className="p-3 text-right font-black tabular-nums text-forest dark:text-white">
                           {formatETB(entry.balanceAfter)}
@@ -382,7 +416,9 @@ export default function CreditAccountsPage() {
             </div>
 
             <p className="text-sage">
-              Crediting payment towards <strong>{selectedCust.customerName}</strong>. Current debt is {formatETB(selectedCust.currentBalance)}.
+              Crediting payment towards{" "}
+              <strong>{selectedCust.customerName}</strong>. Current debt is{" "}
+              {formatETB(selectedCust.currentBalance)}.
             </p>
 
             <div className="space-y-3">
@@ -454,7 +490,9 @@ export default function CreditAccountsPage() {
                 <h2 className="text-base font-bold font-display uppercase tracking-wider text-forest dark:text-white">
                   SABLE CAFE — MONTHLY CREDIT STATEMENT
                 </h2>
-                <p className="text-[10px] text-sage">Statement Period: October 1 - October 31, 2026</p>
+                <p className="text-[10px] text-sage">
+                  Statement Period: October 1 - October 31, 2026
+                </p>
                 <p className="text-[11px] font-bold mt-1 text-forest dark:text-white">
                   Patron: {selectedCust.customerName}
                 </p>
@@ -472,15 +510,21 @@ export default function CreditAccountsPage() {
               <div>Credit Limit: {formatETB(selectedCust.creditLimit)}</div>
               <div>Payment Terms: {selectedCust.paymentTermsDays} Net Days</div>
               <div>Closing Debt: {formatETB(selectedCust.currentBalance)}</div>
-              <div>Available Credit: {formatETB(selectedCust.availableCredit)}</div>
+              <div>
+                Available Credit: {formatETB(selectedCust.availableCredit)}
+              </div>
             </div>
 
             <div className="border-t pt-4 space-y-2">
-              <span className="font-bold text-xs">Recent Billing Activity:</span>
+              <span className="font-bold text-xs">
+                Recent Billing Activity:
+              </span>
               <div className="divide-y divide-border/60">
                 {selectedCust.ledger.slice(0, 4).map((l) => (
                   <div key={l.id} className="py-1.5 flex justify-between">
-                    <span>{l.date} — {l.reference}</span>
+                    <span>
+                      {l.date} — {l.reference}
+                    </span>
                     <span className="font-bold">{formatETB(l.amount)}</span>
                   </div>
                 ))}
@@ -577,7 +621,9 @@ export default function CreditAccountsPage() {
                   disabled={isSubmittingNew}
                   className="px-4 py-1.5 rounded-xl bg-meadow hover:bg-meadow-alt text-white text-xs font-bold disabled:opacity-50"
                 >
-                  {isSubmittingNew ? "Registering..." : "Approve & Open Facility"}
+                  {isSubmittingNew
+                    ? "Registering..."
+                    : "Approve & Open Facility"}
                 </button>
               </div>
             </form>

@@ -1,14 +1,6 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DataTable } from "@/components/ui/data-table";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { formatDate, formatDateTime, formatETB, formatTimeOnly } from "@/lib/formatters";
-import { canTransitionOrder, type OrderStatus, type PaymentStatus } from "@/lib/status-rules";
-import { dashboardService } from "@/services/dashboard-service";
-import { type Order, type OrderLineItem } from "@/services/mock-data";
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   AlertTriangle,
   Ban,
@@ -23,20 +15,39 @@ import {
   User,
   X,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DataTable } from "@/components/ui/data-table";
+import { SideDrawer } from "@/components/ui/side-drawer";
+import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  formatDate,
+  formatDateTime,
+  formatETB,
+  formatTimeOnly,
+} from "@/lib/formatters";
+import {
+  canTransitionOrder,
+  type OrderStatus,
+  type PaymentStatus,
+} from "@/lib/status-rules";
+import { dashboardService } from "@/services/dashboard-service";
+import type { Order, OrderLineItem } from "@/services/mock-data";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
-  const [activeTab, setActiveTab] = useState<"ALL" | "ACTIVE" | "READY" | "COMPLETED" | "CANCELLED">("ALL");
+  const [activeTab, setActiveTab] = useState<
+    "ALL" | "ACTIVE" | "READY" | "COMPLETED" | "CANCELLED"
+  >("ALL");
 
   // Cancellation modal state
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await dashboardService.getOrders();
@@ -46,17 +57,19 @@ export default function OrdersPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchOrders();
-  }, []);
+  }, [fetchOrders]);
 
   // Filter by tabs
   const filteredOrders = useMemo(() => {
     switch (activeTab) {
       case "ACTIVE":
-        return orders.filter((o) => ["PENDING", "CONFIRMED", "PREPARING"].includes(o.orderStatus));
+        return orders.filter((o) =>
+          ["PENDING", "CONFIRMED", "PREPARING"].includes(o.orderStatus),
+        );
       case "READY":
         return orders.filter((o) => o.orderStatus === "READY");
       case "COMPLETED":
@@ -78,7 +91,10 @@ export default function OrdersPage() {
     }
 
     try {
-      const updated = await dashboardService.updateOrderStatus(selectedOrder.id, targetStatus);
+      const updated = await dashboardService.updateOrderStatus(
+        selectedOrder.id,
+        targetStatus,
+      );
       setSelectedOrder(updated);
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       toast.success(`Order ${updated.orderNumber} updated to ${targetStatus}`);
@@ -91,7 +107,10 @@ export default function OrdersPage() {
   const handleConfirmCancel = async (reason?: string) => {
     if (!orderToCancel || !reason) return;
     try {
-      const updated = await dashboardService.cancelOrder(orderToCancel.id, reason);
+      const updated = await dashboardService.cancelOrder(
+        orderToCancel.id,
+        reason,
+      );
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       if (selectedOrder?.id === updated.id) {
         setSelectedOrder(updated);
@@ -125,7 +144,9 @@ export default function OrdersPage() {
               {row.original.customerName}
             </div>
             {row.original.customerPhone && (
-              <span className="text-[10px] text-sage">{row.original.customerPhone}</span>
+              <span className="text-[10px] text-sage">
+                {row.original.customerPhone}
+              </span>
             )}
           </div>
         ),
@@ -135,7 +156,11 @@ export default function OrdersPage() {
         header: "Items",
         cell: ({ row }) => (
           <span className="tabular-nums font-medium text-stone-600 dark:text-stone-300">
-            {row.original.lineItems.reduce((sum: number, item: OrderLineItem) => sum + item.quantity, 0)} items
+            {row.original.lineItems.reduce(
+              (sum: number, item: OrderLineItem) => sum + item.quantity,
+              0,
+            )}{" "}
+            items
           </span>
         ),
       },
@@ -147,7 +172,9 @@ export default function OrdersPage() {
           return (
             <div className="flex items-center gap-1.5 font-medium">
               <span className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-bold">
-                {type === "DINE_IN" ? `Dine-In (${row.original.tableNumber || "T1"})` : type}
+                {type === "DINE_IN"
+                  ? `Dine-In (${row.original.tableNumber || "T1"})`
+                  : type}
               </span>
             </div>
           );
@@ -156,12 +183,16 @@ export default function OrdersPage() {
       {
         accessorKey: "orderStatus",
         header: "Order Status",
-        cell: ({ row }) => <StatusBadge status={row.original.orderStatus} size="sm" />,
+        cell: ({ row }) => (
+          <StatusBadge status={row.original.orderStatus} size="sm" />
+        ),
       },
       {
         accessorKey: "paymentStatus",
         header: "Payment Status",
-        cell: ({ row }) => <StatusBadge status={row.original.paymentStatus} size="sm" />,
+        cell: ({ row }) => (
+          <StatusBadge status={row.original.paymentStatus} size="sm" />
+        ),
       },
       {
         accessorKey: "total",
@@ -199,7 +230,7 @@ export default function OrdersPage() {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -211,26 +242,29 @@ export default function OrdersPage() {
             Orders Management
           </h1>
           <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            Real-time multi-channel ticket queue, payment verification, and line-item auditing.
+            Real-time multi-channel ticket queue, payment verification, and
+            line-item auditing.
           </p>
         </div>
 
         {/* Tab Filters */}
         <div className="flex items-center p-1 rounded-2xl border border-border dark:border-[#283a2d] bg-white dark:bg-[#1b2820] shadow-xs">
-          {(["ALL", "ACTIVE", "READY", "COMPLETED", "CANCELLED"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                activeTab === tab
-                  ? "bg-forest dark:bg-meadow text-white dark:text-forest shadow-xs"
-                  : "text-sage hover:text-forest dark:hover:text-stone-200"
-              }`}
-            >
-              {tab.charAt(0) + tab.slice(1).toLowerCase()}
-            </button>
-          ))}
+          {(["ALL", "ACTIVE", "READY", "COMPLETED", "CANCELLED"] as const).map(
+            (tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                  activeTab === tab
+                    ? "bg-forest dark:bg-meadow text-white dark:text-forest shadow-xs"
+                    : "text-sage hover:text-forest dark:hover:text-stone-200"
+                }`}
+              >
+                {tab.charAt(0) + tab.slice(1).toLowerCase()}
+              </button>
+            ),
+          )}
         </div>
       </div>
 
@@ -249,7 +283,9 @@ export default function OrdersPage() {
       <SideDrawer
         isOpen={!!selectedOrder}
         onClose={() => setSelectedOrder(null)}
-        title={selectedOrder ? `Order ${selectedOrder.orderNumber}` : "Order Details"}
+        title={
+          selectedOrder ? `Order ${selectedOrder.orderNumber}` : "Order Details"
+        }
         subtitle={
           selectedOrder
             ? `Placed ${formatDateTime(selectedOrder.createdAt)} · ${selectedOrder.fulfillmentType}`
@@ -312,7 +348,9 @@ export default function OrdersPage() {
                 )}
 
                 {/* Cancel Button (requires mandatory audit reason) */}
-                {["PENDING", "CONFIRMED", "PREPARING"].includes(selectedOrder.orderStatus) && (
+                {["PENDING", "CONFIRMED", "PREPARING"].includes(
+                  selectedOrder.orderStatus,
+                ) && (
                   <button
                     type="button"
                     onClick={() => {
@@ -347,7 +385,9 @@ export default function OrdersPage() {
                 </span>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={selectedOrder.paymentStatus} />
-                  <span className="text-sage font-medium">({selectedOrder.paymentMethod})</span>
+                  <span className="text-sage font-medium">
+                    ({selectedOrder.paymentMethod})
+                  </span>
                 </div>
               </div>
             </div>
@@ -355,15 +395,36 @@ export default function OrdersPage() {
             {/* Customer & Fulfillment Info */}
             <div className="p-4 rounded-2xl border border-border dark:border-[#283a2d] bg-white dark:bg-[#1b2820] space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-forest dark:text-white">Customer Information</span>
+                <span className="font-bold text-forest dark:text-white">
+                  Customer Information
+                </span>
                 <span className="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-[11px] font-bold">
                   {selectedOrder.fulfillmentType}
                 </span>
               </div>
               <div className="text-sage space-y-0.5">
-                <p>Name: <span className="text-forest dark:text-stone-200 font-semibold">{selectedOrder.customerName}</span></p>
-                {selectedOrder.customerPhone && <p>Phone: <span className="text-forest dark:text-stone-200">{selectedOrder.customerPhone}</span></p>}
-                {selectedOrder.tableNumber && <p>Table: <span className="text-forest dark:text-stone-200 font-semibold">{selectedOrder.tableNumber}</span></p>}
+                <p>
+                  Name:{" "}
+                  <span className="text-forest dark:text-stone-200 font-semibold">
+                    {selectedOrder.customerName}
+                  </span>
+                </p>
+                {selectedOrder.customerPhone && (
+                  <p>
+                    Phone:{" "}
+                    <span className="text-forest dark:text-stone-200">
+                      {selectedOrder.customerPhone}
+                    </span>
+                  </p>
+                )}
+                {selectedOrder.tableNumber && (
+                  <p>
+                    Table:{" "}
+                    <span className="text-forest dark:text-stone-200 font-semibold">
+                      {selectedOrder.tableNumber}
+                    </span>
+                  </p>
+                )}
               </div>
             </div>
 
@@ -379,7 +440,9 @@ export default function OrdersPage() {
                       <th className="p-2.5 font-semibold">Item</th>
                       <th className="p-2.5 font-semibold text-center">Qty</th>
                       <th className="p-2.5 font-semibold text-right">Price</th>
-                      <th className="p-2.5 font-semibold text-right">Subtotal</th>
+                      <th className="p-2.5 font-semibold text-right">
+                        Subtotal
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60 dark:divide-[#283a2d]">
@@ -387,11 +450,21 @@ export default function OrdersPage() {
                       <tr key={li.id}>
                         <td className="p-2.5 font-medium text-forest dark:text-stone-200">
                           {li.name}
-                          {li.notes && <p className="text-[10px] text-amber mt-0.5">Note: {li.notes}</p>}
+                          {li.notes && (
+                            <p className="text-[10px] text-amber mt-0.5">
+                              Note: {li.notes}
+                            </p>
+                          )}
                         </td>
-                        <td className="p-2.5 text-center tabular-nums">{li.quantity}</td>
-                        <td className="p-2.5 text-right tabular-nums">{formatETB(li.unitPrice)}</td>
-                        <td className="p-2.5 text-right font-bold tabular-nums">{formatETB(li.subtotal)}</td>
+                        <td className="p-2.5 text-center tabular-nums">
+                          {li.quantity}
+                        </td>
+                        <td className="p-2.5 text-right tabular-nums">
+                          {formatETB(li.unitPrice)}
+                        </td>
+                        <td className="p-2.5 text-right font-bold tabular-nums">
+                          {formatETB(li.subtotal)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -402,15 +475,21 @@ export default function OrdersPage() {
               <div className="p-3.5 rounded-2xl border border-border dark:border-[#283a2d] bg-stone-50 dark:bg-[#141f18] space-y-1.5 text-right">
                 <div className="flex justify-between text-sage">
                   <span>Subtotal:</span>
-                  <span className="tabular-nums font-medium">{formatETB(selectedOrder.subtotal)}</span>
+                  <span className="tabular-nums font-medium">
+                    {formatETB(selectedOrder.subtotal)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sage">
                   <span>VAT (15%):</span>
-                  <span className="tabular-nums font-medium">{formatETB(selectedOrder.tax)}</span>
+                  <span className="tabular-nums font-medium">
+                    {formatETB(selectedOrder.tax)}
+                  </span>
                 </div>
                 <div className="flex justify-between text-base font-bold text-forest dark:text-white border-t border-border/80 dark:border-[#283a2d] pt-1.5">
                   <span>Total Amount:</span>
-                  <span className="tabular-nums">{formatETB(selectedOrder.total)}</span>
+                  <span className="tabular-nums">
+                    {formatETB(selectedOrder.total)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -432,7 +511,10 @@ export default function OrdersPage() {
               </h3>
               <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border dark:before:bg-[#283a2d]">
                 {selectedOrder.timeline.map((event, idx) => (
-                  <div key={idx} className="relative">
+                  <div
+                    key={`timeline-evt-${event.status}-${event.timestamp || idx}`}
+                    className="relative"
+                  >
                     <span className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-meadow ring-4 ring-white dark:ring-[#1b2820]" />
                     <div>
                       <div className="flex items-center justify-between">
