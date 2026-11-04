@@ -47,7 +47,9 @@ export class ProcurementController {
       try {
         const token = authHeader.split(" ")[1];
         if (token) {
-          const decoded = this.jwtService.decode(token) as { sub?: string } | null;
+          const decoded = this.jwtService.decode(token) as {
+            sub?: string;
+          } | null;
           if (decoded?.sub) return decoded.sub;
         }
       } catch {
@@ -58,7 +60,8 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Retrieve supplier directory with status and keyword filters (FR-PROC-001)",
+    summary:
+      "Retrieve supplier directory with status and keyword filters (FR-PROC-001)",
   })
   @ApiResponse({ status: 200, description: "Suppliers retrieved successfully" })
   @Public()
@@ -71,7 +74,8 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Retrieve single supplier profile with historical purchase orders (FR-PROC-001, FR-PROC-002)",
+    summary:
+      "Retrieve single supplier profile with historical purchase orders (FR-PROC-001, FR-PROC-002)",
   })
   @ApiParam({ name: "id", description: "UUID of the supplier" })
   @ApiResponse({ status: 200, description: "Supplier profile retrieved" })
@@ -94,7 +98,8 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Update supplier terms, contact details, or active status (FR-PROC-001)",
+    summary:
+      "Update supplier terms, contact details, or active status (FR-PROC-001)",
   })
   @ApiParam({ name: "id", description: "UUID of the supplier" })
   @ApiResponse({ status: 200, description: "Supplier updated successfully" })
@@ -110,7 +115,8 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Retrieve historical purchase orders and active shipments (FR-PROC-002)",
+    summary:
+      "Retrieve historical purchase orders and active shipments (FR-PROC-002)",
   })
   @ApiResponse({ status: 200, description: "Purchases retrieved successfully" })
   @Public()
@@ -123,7 +129,8 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Retrieve purchase order details with itemized manifest (FR-PROC-002)",
+    summary:
+      "Retrieve purchase order details with itemized manifest (FR-PROC-002)",
   })
   @ApiParam({ name: "id", description: "UUID of the purchase order" })
   @ApiResponse({ status: 200, description: "Purchase order retrieved" })
@@ -135,9 +142,13 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Create a new purchase order for supplier replenishment (FR-PROC-002)",
+    summary:
+      "Create a new purchase order for supplier replenishment (FR-PROC-002)",
   })
-  @ApiResponse({ status: 201, description: "Purchase order created successfully" })
+  @ApiResponse({
+    status: 201,
+    description: "Purchase order created successfully",
+  })
   @Public()
   @Post("purchases")
   async createPurchaseOrder(
@@ -149,11 +160,18 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Receive incoming purchase shipment and automatically increment physical inventory stock (FR-PROC-002, FR-INV-003)",
+    summary:
+      "Receive incoming purchase shipment and automatically increment physical inventory stock (FR-PROC-002, FR-INV-003)",
   })
   @ApiParam({ name: "id", description: "UUID of the purchase order" })
-  @ApiResponse({ status: 200, description: "Shipment received and inventory replenished" })
-  @ApiResponse({ status: 409, description: "Purchase order is already received" })
+  @ApiResponse({
+    status: 200,
+    description: "Shipment received and inventory replenished",
+  })
+  @ApiResponse({
+    status: 409,
+    description: "Purchase order is already received",
+  })
   @Public()
   @Post("purchases/:id/receive")
   async receivePurchase(
@@ -166,9 +184,13 @@ export class ProcurementController {
   }
 
   @ApiOperation({
-    summary: "Retrieve procurement spend metrics and supplier performance analytics (FR-PROC-003)",
+    summary:
+      "Retrieve procurement spend metrics and supplier performance analytics (FR-PROC-003)",
   })
-  @ApiResponse({ status: 200, description: "Procurement analytics generated successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Procurement analytics generated successfully",
+  })
   @Public()
   @Get("analytics")
   async getAnalytics() {

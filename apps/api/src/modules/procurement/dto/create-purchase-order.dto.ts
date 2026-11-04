@@ -62,7 +62,8 @@ export class CreatePurchaseOrderDto {
   supplierId!: string;
 
   @ApiPropertyOptional({
-    description: "Custom PO reference number. If omitted, will be auto-generated.",
+    description:
+      "Custom PO reference number. If omitted, will be auto-generated.",
     example: "PO-YIRG-2026-004",
   })
   @IsOptional()

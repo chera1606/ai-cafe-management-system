@@ -1,4 +1,11 @@
 import {
+  type Database,
+  inventoryItems,
+  purchaseItems,
+  purchases,
+  suppliers,
+} from "@cafe/db";
+import {
   BadRequestException,
   ConflictException,
   Inject,
@@ -7,13 +14,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { and, desc, eq, ilike, or } from "drizzle-orm";
-import {
-  type Database,
-  inventoryItems,
-  purchaseItems,
-  purchases,
-  suppliers,
-} from "@cafe/db";
 import { AuditService } from "../../audit/audit.service";
 import { DATABASE_TOKEN } from "../../database/database.constants";
 import { InventoryService } from "../../inventory/services/inventory.service";
@@ -74,7 +74,11 @@ export interface ProcurementAnalytics {
   totalOrders: number;
   activeSuppliersCount: number;
   pendingShipmentsCount: number;
-  spendBySupplier: Array<{ supplierName: string; totalSpend: number; orderCount: number }>;
+  spendBySupplier: Array<{
+    supplierName: string;
+    totalSpend: number;
+    orderCount: number;
+  }>;
   spendByCategory: Record<string, number>;
   recentPurchases: PurchaseEntity[];
 }
@@ -316,7 +320,9 @@ export class ProcurementService {
       });
     }
 
-    this.logger.log(`Initialized procurement module with ${seedSuppliers.length} verified suppliers.`);
+    this.logger.log(
+      `Initialized procurement module with ${seedSuppliers.length} verified suppliers.`,
+    );
   }
 
   /**
@@ -357,7 +363,11 @@ export class ProcurementService {
 
     const supplierPurchases = Array.from(this.devPurchasesStore.values())
       .filter((p) => p.supplierId === id)
-      .sort((a, b) => new Date(b.purchaseDate).getTime() - new Date(a.purchaseDate).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.purchaseDate).getTime() -
+          new Date(a.purchaseDate).getTime(),
+      );
 
     return {
       ...supplier,
@@ -442,7 +452,8 @@ export class ProcurementService {
     if (dto.email !== undefined) supplier.email = dto.email;
     if (dto.address !== undefined) supplier.address = dto.address;
     if (dto.category !== undefined) supplier.category = dto.category;
-    if (dto.leadTimeDays !== undefined) supplier.leadTimeDays = dto.leadTimeDays;
+    if (dto.leadTimeDays !== undefined)
+      supplier.leadTimeDays = dto.leadTimeDays;
     if (dto.status !== undefined) supplier.status = dto.status;
     supplier.updatedAt = new Date();
 
@@ -491,7 +502,9 @@ export class ProcurementService {
     }
 
     if (!dto.items || dto.items.length === 0) {
-      throw new BadRequestException("Purchase order must contain at least one item.");
+      throw new BadRequestException(
+        "Purchase order must contain at least one item.",
+      );
     }
 
     const purchaseId = crypto.randomUUID();
@@ -597,7 +610,9 @@ export class ProcurementService {
     }
 
     if (purchase.status === "CANCELLED") {
-      throw new BadRequestException("Cannot receive a cancelled purchase order.");
+      throw new BadRequestException(
+        "Cannot receive a cancelled purchase order.",
+      );
     }
 
     const now = new Date();
@@ -606,7 +621,9 @@ export class ProcurementService {
     purchase.status = "RECEIVED";
     purchase.receivedDate = receivedDate;
     if (dto.notes) {
-      purchase.notes = purchase.notes ? `${purchase.notes} | ${dto.notes}` : dto.notes;
+      purchase.notes = purchase.notes
+        ? `${purchase.notes} | ${dto.notes}`
+        : dto.notes;
     }
     purchase.updatedAt = now;
 
@@ -614,7 +631,9 @@ export class ProcurementService {
     const supplier = this.devSuppliersStore.get(purchase.supplierId);
     if (supplier) {
       supplier.totalOrdersCount += 1;
-      supplier.totalSpend = Number((supplier.totalSpend + purchase.totalCost).toFixed(2));
+      supplier.totalSpend = Number(
+        (supplier.totalSpend + purchase.totalCost).toFixed(2),
+      );
       supplier.updatedAt = now;
     }
 
@@ -628,7 +647,8 @@ export class ProcurementService {
             quantity: it.quantity,
             unitCost: it.unitCost,
             referenceType: "PURCHASE_ORDER",
-            batchReference: it.batchReference || `BATCH-${purchase.purchaseReference}`,
+            batchReference:
+              it.batchReference || `BATCH-${purchase.purchaseReference}`,
             expirationDate: it.expirationDate ?? undefined,
             notes: `Auto-restocked via received PO ${purchase.purchaseReference}`,
           },
@@ -686,7 +706,8 @@ export class ProcurementService {
     }
 
     return list.sort(
-      (a, b) => new Date(b.purchaseDate).getTime() - new Date(a.purchaseDate).getTime(),
+      (a, b) =>
+        new Date(b.purchaseDate).getTime() - new Date(a.purchaseDate).getTime(),
     );
   }
 
@@ -720,23 +741,26 @@ export class ProcurementService {
       }
     }
 
-    const spendBySupplier = suppliersList.map((s) => {
-      const category = s.category || "General";
-      spendByCategory[category] = Number(
-        ((spendByCategory[category] || 0) + s.totalSpend).toFixed(2),
-      );
+    const spendBySupplier = suppliersList
+      .map((s) => {
+        const category = s.category || "General";
+        spendByCategory[category] = Number(
+          ((spendByCategory[category] || 0) + s.totalSpend).toFixed(2),
+        );
 
-      return {
-        supplierName: s.name,
-        totalSpend: s.totalSpend,
-        orderCount: s.totalOrdersCount,
-      };
-    }).sort((a, b) => b.totalSpend - a.totalSpend);
+        return {
+          supplierName: s.name,
+          totalSpend: s.totalSpend,
+          orderCount: s.totalOrdersCount,
+        };
+      })
+      .sort((a, b) => b.totalSpend - a.totalSpend);
 
     return {
       totalSpend: Number(totalSpend.toFixed(2)),
       totalOrders: purchasesList.length,
-      activeSuppliersCount: suppliersList.filter((s) => s.status === "ACTIVE").length,
+      activeSuppliersCount: suppliersList.filter((s) => s.status === "ACTIVE")
+        .length,
       pendingShipmentsCount,
       spendBySupplier,
       spendByCategory,

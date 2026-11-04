@@ -50,7 +50,8 @@ export class CreateSupplierDto {
   address?: string;
 
   @ApiPropertyOptional({
-    description: "Primary commodity category (e.g. Specialty Coffee, Dairy, Spices, Grains)",
+    description:
+      "Primary commodity category (e.g. Specialty Coffee, Dairy, Spices, Grains)",
     example: "Specialty Coffee",
   })
   @IsOptional()

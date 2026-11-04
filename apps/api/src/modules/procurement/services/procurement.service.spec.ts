@@ -186,9 +186,9 @@ describe("ProcurementService", () => {
       const purchases = await service.findAllPurchases();
       const alreadyReceived = purchases.find((p) => p.status === "RECEIVED")!;
 
-      await expect(
-        service.receivePurchase(alreadyReceived.id),
-      ).rejects.toThrow(ConflictException);
+      await expect(service.receivePurchase(alreadyReceived.id)).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 
@@ -200,7 +200,9 @@ describe("ProcurementService", () => {
       expect(analytics.totalOrders).toBeGreaterThan(0);
       expect(analytics.activeSuppliersCount).toBeGreaterThan(0);
       expect(Array.isArray(analytics.spendBySupplier)).toBe(true);
-      expect(analytics.spendBySupplier[0]?.totalSpend).toBeGreaterThanOrEqual(0);
+      expect(analytics.spendBySupplier[0]?.totalSpend).toBeGreaterThanOrEqual(
+        0,
+      );
       expect(analytics.spendByCategory).toBeDefined();
     });
   });
