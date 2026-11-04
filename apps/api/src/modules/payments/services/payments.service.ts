@@ -1,3 +1,4 @@
+import { type Database, payments, refunds } from "@cafe/db";
 import {
   BadRequestException,
   ConflictException,
@@ -7,7 +8,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { and, desc, eq } from "drizzle-orm";
-import { type Database, payments, refunds } from "@cafe/db";
 import { AuditService } from "../../audit/audit.service";
 import { DATABASE_TOKEN } from "../../database/database.constants";
 import { OrdersService } from "../../orders/services/orders.service";
@@ -79,7 +79,10 @@ export class PaymentsService {
       .filter((p) => p.status === "PAID")
       .reduce((sum, p) => sum + p.amount, 0);
 
-    const balanceDue = Math.max(0, Number((order.totalAmount - totalPaid).toFixed(2)));
+    const balanceDue = Math.max(
+      0,
+      Number((order.totalAmount - totalPaid).toFixed(2)),
+    );
 
     if (balanceDue <= 0) {
       throw new ConflictException(
@@ -92,7 +95,9 @@ export class PaymentsService {
       : balanceDue;
 
     if (chargeAmount <= 0) {
-      throw new BadRequestException("Payment charge amount must be greater than zero.");
+      throw new BadRequestException(
+        "Payment charge amount must be greater than zero.",
+      );
     }
 
     // Auto-generate provider reference if not provided (FR-PAY-003)
@@ -191,7 +196,9 @@ export class PaymentsService {
     const existing = await this.findPaymentById(paymentId);
 
     if (existing.status === "PAID") {
-      throw new ConflictException("Payment is already confirmed and marked as PAID.");
+      throw new ConflictException(
+        "Payment is already confirmed and marked as PAID.",
+      );
     }
 
     const now = new Date();
@@ -261,9 +268,13 @@ export class PaymentsService {
     const amountPaid = Number(
       paidPayments.reduce((sum, p) => sum + p.amount, 0).toFixed(2),
     );
-    const balanceDue = Math.max(0, Number((order.totalAmount - amountPaid).toFixed(2)));
+    const balanceDue = Math.max(
+      0,
+      Number((order.totalAmount - amountPaid).toFixed(2)),
+    );
 
-    let paymentStatus: "PAID" | "UNPAID" | "PARTIALLY_PAID" | "REFUNDED" = "UNPAID";
+    let paymentStatus: "PAID" | "UNPAID" | "PARTIALLY_PAID" | "REFUNDED" =
+      "UNPAID";
     if (orderPayments.some((p) => p.status === "REFUNDED")) {
       paymentStatus = "REFUNDED";
     } else if (balanceDue <= 0 && amountPaid > 0) {
@@ -342,7 +353,9 @@ export class PaymentsService {
     const payment = await this.findPaymentById(paymentId);
 
     if (payment.status !== "PAID") {
-      throw new BadRequestException("Only payments in PAID status can be refunded.");
+      throw new BadRequestException(
+        "Only payments in PAID status can be refunded.",
+      );
     }
 
     const previousRefunds = await this.getRefundsByPayment(paymentId);
@@ -403,7 +416,9 @@ export class PaymentsService {
 
     // Update payment status
     const isFullRefund = alreadyRefunded + refundAmount >= payment.amount;
-    const nextPaymentStatus: PaymentStatus = isFullRefund ? "REFUNDED" : "PARTIALLY_PAID";
+    const nextPaymentStatus: PaymentStatus = isFullRefund
+      ? "REFUNDED"
+      : "PARTIALLY_PAID";
 
     const updatedPayment: PaymentRecord = {
       ...payment,
@@ -481,7 +496,10 @@ export class PaymentsService {
 
     // Merge dev memory store
     for (const devPay of this.devPaymentsStore.values()) {
-      if (devPay.orderId === orderId && !records.some((r) => r.id === devPay.id)) {
+      if (
+        devPay.orderId === orderId &&
+        !records.some((r) => r.id === devPay.id)
+      ) {
         records.push(devPay);
       }
     }
@@ -523,7 +541,9 @@ export class PaymentsService {
     const dev = this.devPaymentsStore.get(paymentId);
     if (dev) return dev;
 
-    throw new NotFoundException(`Payment with ID '${paymentId}' does not exist.`);
+    throw new NotFoundException(
+      `Payment with ID '${paymentId}' does not exist.`,
+    );
   }
 
   /**
@@ -556,7 +576,10 @@ export class PaymentsService {
     }
 
     for (const devRef of this.devRefundsStore.values()) {
-      if (devRef.paymentId === paymentId && !list.some((r) => r.id === devRef.id)) {
+      if (
+        devRef.paymentId === paymentId &&
+        !list.some((r) => r.id === devRef.id)
+      ) {
         list.push(devRef);
       }
     }

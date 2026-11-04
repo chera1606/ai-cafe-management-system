@@ -7,7 +7,9 @@ export class VerifyPaymentDto {
     enum: ["PAID", "FAILED"],
     example: "PAID",
   })
-  @IsEnum(["PAID", "FAILED"], { message: "status must be either PAID or FAILED" })
+  @IsEnum(["PAID", "FAILED"], {
+    message: "status must be either PAID or FAILED",
+  })
   status!: "PAID" | "FAILED";
 
   @ApiPropertyOptional({

@@ -1,8 +1,8 @@
 import { JwtService } from "@nestjs/jwt";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { JwtPayload } from "../../auth/interfaces/jwt-payload.interface";
-import { PaymentsController } from "./payments.controller";
 import type { PaymentsService } from "../services/payments.service";
+import { PaymentsController } from "./payments.controller";
 
 describe("PaymentsController", () => {
   let controller: PaymentsController;
@@ -50,28 +50,43 @@ describe("PaymentsController", () => {
       paymentMethod: "CASH" as const,
       amount: 15.0,
     };
-    mockPaymentsService.initiatePayment.mockResolvedValue({ id: "pay-1", ...dto });
+    mockPaymentsService.initiatePayment.mockResolvedValue({
+      id: "pay-1",
+      ...dto,
+    });
 
     const req = { headers: {} } as any;
     const result = await controller.initiate(dto, req);
 
     expect(result).toBeDefined();
-    expect(mockPaymentsService.initiatePayment).toHaveBeenCalledWith(dto, undefined);
+    expect(mockPaymentsService.initiatePayment).toHaveBeenCalledWith(
+      dto,
+      undefined,
+    );
   });
 
   it("should verify payment status", async () => {
     const dto = { status: "PAID" as const, providerReference: "REF-1" };
-    mockPaymentsService.verifyPayment.mockResolvedValue({ id: "pay-1", status: "PAID" });
+    mockPaymentsService.verifyPayment.mockResolvedValue({
+      id: "pay-1",
+      status: "PAID",
+    });
 
     const req = { headers: {} } as any;
     const result = await controller.verify("pay-1", dto, req);
 
     expect(result).toBeDefined();
-    expect(mockPaymentsService.verifyPayment).toHaveBeenCalledWith("pay-1", dto, undefined);
+    expect(mockPaymentsService.verifyPayment).toHaveBeenCalledWith(
+      "pay-1",
+      dto,
+      undefined,
+    );
   });
 
   it("should get receipt for an order", async () => {
-    mockPaymentsService.getReceipt.mockResolvedValue({ receiptNumber: "REC-2026-001" });
+    mockPaymentsService.getReceipt.mockResolvedValue({
+      receiptNumber: "REC-2026-001",
+    });
 
     const result = await controller.getReceipt("ord-1");
 
@@ -85,16 +100,25 @@ describe("PaymentsController", () => {
     const result = await controller.getPaymentsByOrder("ord-1");
 
     expect(result).toHaveLength(1);
-    expect(mockPaymentsService.getPaymentsByOrder).toHaveBeenCalledWith("ord-1");
+    expect(mockPaymentsService.getPaymentsByOrder).toHaveBeenCalledWith(
+      "ord-1",
+    );
   });
 
   it("should process authorized refund by staff user", async () => {
     const dto = { reason: "Damaged packaging", amount: 12.0 };
-    mockPaymentsService.processRefund.mockResolvedValue({ id: "ref-1", amount: 12.0 });
+    mockPaymentsService.processRefund.mockResolvedValue({
+      id: "ref-1",
+      amount: 12.0,
+    });
 
     const result = await controller.processRefund("pay-1", dto, mockUser);
 
     expect(result.id).toBe("ref-1");
-    expect(mockPaymentsService.processRefund).toHaveBeenCalledWith("pay-1", dto, mockUser.sub);
+    expect(mockPaymentsService.processRefund).toHaveBeenCalledWith(
+      "pay-1",
+      dto,
+      mockUser.sub,
+    );
   });
 });

@@ -23,11 +23,7 @@ import { Roles } from "../../auth/decorators/roles.decorator";
 import { JwtAuthGuard } from "../../auth/guards/jwt-auth.guard";
 import { RolesGuard } from "../../auth/guards/roles.guard";
 import type { JwtPayload } from "../../auth/interfaces/jwt-payload.interface";
-import {
-  InitiatePaymentDto,
-  ProcessRefundDto,
-  VerifyPaymentDto,
-} from "../dto";
+import { InitiatePaymentDto, ProcessRefundDto, VerifyPaymentDto } from "../dto";
 import { PaymentsService } from "../services/payments.service";
 
 @ApiTags("payments")
@@ -40,7 +36,8 @@ export class PaymentsController {
   ) {}
 
   @ApiOperation({
-    summary: "Initiate payment for an order (supports Cash, Card, Telebirr, CBE Birr, Credit)",
+    summary:
+      "Initiate payment for an order (supports Cash, Card, Telebirr, CBE Birr, Credit)",
   })
   @ApiResponse({ status: 201, description: "Payment initiated successfully" })
   @ApiResponse({ status: 400, description: "Invalid payment amount or order" })
@@ -54,7 +51,9 @@ export class PaymentsController {
       try {
         const token = authHeader.split(" ")[1];
         if (token) {
-          const decoded = this.jwtService.decode(token) as { sub?: string } | null;
+          const decoded = this.jwtService.decode(token) as {
+            sub?: string;
+          } | null;
           if (decoded?.sub) actorId = decoded.sub;
         }
       } catch {
@@ -66,7 +65,8 @@ export class PaymentsController {
   }
 
   @ApiOperation({
-    summary: "Verify or finalize payment status (callback, webhook, or cashier approval)",
+    summary:
+      "Verify or finalize payment status (callback, webhook, or cashier approval)",
   })
   @ApiParam({ name: "id", description: "Payment transaction UUID" })
   @ApiResponse({ status: 200, description: "Payment verified successfully" })
@@ -84,7 +84,9 @@ export class PaymentsController {
       try {
         const token = authHeader.split(" ")[1];
         if (token) {
-          const decoded = this.jwtService.decode(token) as { sub?: string } | null;
+          const decoded = this.jwtService.decode(token) as {
+            sub?: string;
+          } | null;
           if (decoded?.sub) actorId = decoded.sub;
         }
       } catch {
@@ -99,7 +101,10 @@ export class PaymentsController {
     summary: "Retrieve itemized digital receipt for an order (FR-PAY-006)",
   })
   @ApiParam({ name: "orderId", description: "Order UUID" })
-  @ApiResponse({ status: 200, description: "Digital receipt retrieved successfully" })
+  @ApiResponse({
+    status: 200,
+    description: "Digital receipt retrieved successfully",
+  })
   @ApiResponse({ status: 404, description: "Order not found" })
   @Public()
   @Get("receipt/:orderId")

@@ -15,7 +15,10 @@ export class ProcessRefundDto {
     example: 18.5,
   })
   @IsOptional()
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: "amount must have up to 2 decimal places" })
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: "amount must have up to 2 decimal places" },
+  )
   @IsPositive({ message: "amount must be greater than zero" })
   amount?: number;
 

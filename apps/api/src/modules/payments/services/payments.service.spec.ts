@@ -74,7 +74,9 @@ describe("PaymentsService", () => {
 
     mockOrdersService = {
       findById: vi.fn().mockResolvedValue(mockOrder),
-      updateStatus: vi.fn().mockResolvedValue({ ...mockOrder, status: "CONFIRMED" }),
+      updateStatus: vi
+        .fn()
+        .mockResolvedValue({ ...mockOrder, status: "CONFIRMED" }),
     };
 
     mockAuditService = {

@@ -29,16 +29,21 @@ export class InitiatePaymentDto {
   paymentMethod!: PaymentMethod;
 
   @ApiPropertyOptional({
-    description: "Payment amount in base currency. If omitted, full balance due is charged.",
+    description:
+      "Payment amount in base currency. If omitted, full balance due is charged.",
     example: 18.5,
   })
   @IsOptional()
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: "amount must be a valid number with up to 2 decimal places" })
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: "amount must be a valid number with up to 2 decimal places" },
+  )
   @IsPositive({ message: "amount must be greater than zero" })
   amount?: number;
 
   @ApiPropertyOptional({
-    description: "External payment provider reference or transaction ID (e.g., CBE/Telebirr confirmation code)",
+    description:
+      "External payment provider reference or transaction ID (e.g., CBE/Telebirr confirmation code)",
     example: "TXN-TB-9823147",
   })
   @IsOptional()
