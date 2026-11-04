@@ -27,7 +27,8 @@ export function ProcurementHeader({
             Procurement & Sourcing Hub
           </h1>
           <p className="text-xs text-slate-500">
-            Direct-trade roaster supply chain, PO creation, and inbound shipment intake.
+            Direct-trade roaster supply chain, PO creation, and inbound shipment
+            intake.
           </p>
         </div>
       </div>

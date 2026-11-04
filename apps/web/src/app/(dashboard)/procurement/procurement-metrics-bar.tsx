@@ -1,6 +1,13 @@
 "use client";
 
-import { CheckCircle2, DollarSign, Layers, Package, Truck, Users } from "lucide-react";
+import {
+  CheckCircle2,
+  DollarSign,
+  Layers,
+  Package,
+  Truck,
+  Users,
+} from "lucide-react";
 import type { ProcurementAnalytics } from "@/lib/procurement-api";
 
 interface ProcurementMetricsBarProps {
@@ -28,7 +35,10 @@ export function ProcurementMetricsBar({
         </div>
         <div className="flex items-baseline gap-1">
           <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-            ${analytics.totalSpend.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+            $
+            {analytics.totalSpend.toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+            })}
           </span>
         </div>
         <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600 font-semibold">
@@ -63,7 +73,9 @@ export function ProcurementMetricsBar({
           <span className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
             {analytics.pendingShipmentsCount}
           </span>
-          <span className="text-xs text-slate-500 font-medium">orders active</span>
+          <span className="text-xs text-slate-500 font-medium">
+            orders active
+          </span>
         </div>
         <div className="mt-2 text-xs font-semibold text-amber-600">
           En route to roastery

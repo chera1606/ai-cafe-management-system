@@ -43,7 +43,8 @@ export function ProcurementAnalyticsPanel({
               100% Ethiopian Sourced
             </span>
             <p className="text-xs text-sage mt-1">
-              Direct cooperative relationships across Yirgacheffe, Sidama, and Oromia.
+              Direct cooperative relationships across Yirgacheffe, Sidama, and
+              Oromia.
             </p>
           </div>
         </div>
@@ -107,7 +108,9 @@ export function ProcurementAnalyticsPanel({
                 analytics.totalSpend > 0
                   ? Math.min(
                       100,
-                      Math.round((supplier.totalSpend / analytics.totalSpend) * 100),
+                      Math.round(
+                        (supplier.totalSpend / analytics.totalSpend) * 100,
+                      ),
                     )
                   : 0;
 
@@ -119,7 +122,10 @@ export function ProcurementAnalyticsPanel({
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-forest">
-                        ${supplier.totalSpend.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                        $
+                        {supplier.totalSpend.toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                        })}
                       </span>
                       <span className="text-[11px] text-sage">
                         ({percentage}%)
@@ -158,37 +164,44 @@ export function ProcurementAnalyticsPanel({
           </div>
 
           <div className="space-y-4">
-            {Object.entries(analytics.spendByCategory).map(([category, amount]) => {
-              const percentage =
-                analytics.totalSpend > 0
-                  ? Math.min(
-                      100,
-                      Math.round((amount / analytics.totalSpend) * 100),
-                    )
-                  : 0;
+            {Object.entries(analytics.spendByCategory).map(
+              ([category, amount]) => {
+                const percentage =
+                  analytics.totalSpend > 0
+                    ? Math.min(
+                        100,
+                        Math.round((amount / analytics.totalSpend) * 100),
+                      )
+                    : 0;
 
-              return (
-                <div key={category} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-forest">{category}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-forest">
-                        ${amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                return (
+                  <div key={category} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-forest">
+                        {category}
                       </span>
-                      <span className="text-[11px] text-sage">
-                        ({percentage}%)
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-forest">
+                          $
+                          {amount.toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                          })}
+                        </span>
+                        <span className="text-[11px] text-sage">
+                          ({percentage}%)
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-cream-alt overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-forest transition-all duration-500"
+                        style={{ width: `${Math.max(percentage, 4)}%` }}
+                      />
                     </div>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-cream-alt overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-forest transition-all duration-500"
-                      style={{ width: `${Math.max(percentage, 4)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              },
+            )}
           </div>
 
           <div className="mt-6 pt-5 border-t border-border/80 flex items-center justify-between text-xs text-sage">

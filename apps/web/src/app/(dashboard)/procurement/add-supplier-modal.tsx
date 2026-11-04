@@ -71,7 +71,8 @@ export function AddSupplierModal({
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to register supplier";
+      const msg =
+        err instanceof Error ? err.message : "Failed to register supplier";
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);

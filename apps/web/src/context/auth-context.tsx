@@ -100,7 +100,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async (force = false) => {
     const now = Date.now();
     // Cache for 30 seconds to prevent hammering API on rapid route navigation
-    if (!force && lastUserRefreshTime > 0 && now - lastUserRefreshTime < 30000) {
+    if (
+      !force &&
+      lastUserRefreshTime > 0 &&
+      now - lastUserRefreshTime < 30000
+    ) {
       setIsLoading(false);
       return;
     }

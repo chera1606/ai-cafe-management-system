@@ -191,7 +191,10 @@ export function PurchaseOrdersTable({
                       {/* Total Cost */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className="font-bold text-slate-900 tabular-nums text-sm">
-                          ${po.totalCost.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                          $
+                          {po.totalCost.toLocaleString("en-US", {
+                            minimumFractionDigits: 2,
+                          })}
                         </span>
                       </td>
 
@@ -225,7 +228,9 @@ export function PurchaseOrdersTable({
                               size="sm"
                               onClick={() => onReceivePo(po)}
                               className="text-xs border-amber-500 text-amber-700 hover:bg-amber-50"
-                              leftIcon={<Truck className="w-3.5 h-3.5 text-amber-600" />}
+                              leftIcon={
+                                <Truck className="w-3.5 h-3.5 text-amber-600" />
+                              }
                             >
                               Receive
                             </Button>
@@ -264,12 +269,16 @@ export function PurchaseOrdersTable({
                               </thead>
                               <tbody className="divide-y divide-slate-100">
                                 {po.items.map((item) => (
-                                  <tr key={item.id} className="hover:bg-slate-50/50">
+                                  <tr
+                                    key={item.id}
+                                    className="hover:bg-slate-50/50"
+                                  >
                                     <td className="py-2 px-3 font-semibold text-slate-900">
                                       {item.ingredientName || "Ingredient SKU"}
                                     </td>
                                     <td className="py-2 px-3 text-slate-700 tabular-nums">
-                                      {item.quantity} {item.unitOfMeasure || "units"}
+                                      {item.quantity}{" "}
+                                      {item.unitOfMeasure || "units"}
                                     </td>
                                     <td className="py-2 px-3 text-slate-700 tabular-nums">
                                       ${item.unitCost.toFixed(2)}
@@ -281,7 +290,8 @@ export function PurchaseOrdersTable({
                                       {item.batchReference || "Auto-assigned"}
                                     </td>
                                     <td className="py-2 px-3 text-slate-500">
-                                      {item.expirationDate || "Standard shelf life"}
+                                      {item.expirationDate ||
+                                        "Standard shelf life"}
                                     </td>
                                   </tr>
                                 ))}

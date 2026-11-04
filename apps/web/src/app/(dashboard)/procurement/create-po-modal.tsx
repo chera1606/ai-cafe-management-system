@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 import { showToast } from "@/components/ui/toast";
 import type { InventoryItemEntity } from "@/lib/inventory-api";
 import {
-  type SupplierEntity,
   createPurchaseOrder,
+  type SupplierEntity,
 } from "@/lib/procurement-api";
 
 interface LineItemFormState {
@@ -51,10 +51,10 @@ export function CreatePoModal({
         ? suppliers.find((s) => s.id === preselectedSupplierId)
         : activeSuppliers[0];
 
-      setSupplierId(defaultSupplier ? defaultSupplier.id : suppliers[0]?.id || "");
-      setPurchaseReference(
-        `PO-${Math.floor(100000 + Math.random() * 900000)}`,
+      setSupplierId(
+        defaultSupplier ? defaultSupplier.id : suppliers[0]?.id || "",
       );
+      setPurchaseReference(`PO-${Math.floor(100000 + Math.random() * 900000)}`);
       setPurchaseDate(new Date().toISOString().split("T")[0] || "");
       setNotes("");
       setErrorMessage(null);
@@ -110,7 +110,9 @@ export function CreatePoModal({
       if (!item) return prev;
 
       if (field === "inventoryItemId") {
-        const selectedInventory = inventoryItems.find((inv) => inv.id === value);
+        const selectedInventory = inventoryItems.find(
+          (inv) => inv.id === value,
+        );
         item.inventoryItemId = String(value);
         if (selectedInventory) {
           item.unitCost = selectedInventory.unitCost;
@@ -138,7 +140,9 @@ export function CreatePoModal({
     }
 
     if (items.length === 0) {
-      setErrorMessage("Please add at least one line item to the purchase order.");
+      setErrorMessage(
+        "Please add at least one line item to the purchase order.",
+      );
       return;
     }
 
@@ -181,7 +185,8 @@ export function CreatePoModal({
       onSuccess();
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to create purchase order";
+      const msg =
+        err instanceof Error ? err.message : "Failed to create purchase order";
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -292,7 +297,7 @@ export function CreatePoModal({
 
                 return (
                   <div
-                    key={idx}
+                    key={`po-line-item-${item.inventoryItemId || "row"}-${idx}`}
                     className="p-3 rounded-xl bg-white border border-border shadow-xs grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end"
                   >
                     {/* Item selection */}
@@ -303,7 +308,11 @@ export function CreatePoModal({
                       <select
                         value={item.inventoryItemId}
                         onChange={(e) =>
-                          handleItemChange(idx, "inventoryItemId", e.target.value)
+                          handleItemChange(
+                            idx,
+                            "inventoryItemId",
+                            e.target.value,
+                          )
                         }
                         className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-white text-forest focus:outline-none focus:border-meadow"
                       >

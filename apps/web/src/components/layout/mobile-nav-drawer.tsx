@@ -117,13 +117,13 @@ export function MobileNavDrawer({
                     ),
                   ) && (
                     <LinkButton
-                      href="/admin"
+                      href="/dashboard"
                       variant="outline"
                       className="w-full border-meadow text-meadow-dark font-bold text-sm"
                       onClick={onClose}
                     >
                       <Coffee className="w-4 h-4 mr-2 text-meadow" />
-                      Admin Management Panel
+                      Staff Back-Office ERP
                     </LinkButton>
                   )}
 

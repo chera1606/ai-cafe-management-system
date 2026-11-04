@@ -102,8 +102,9 @@ export function ReceivePoModal({
                 Automatic Physical Stock Synchronization
               </span>
               <span>
-                Confirming receipt will automatically log a PURCHASE stock movement
-                in the inventory engine and replenish stock levels for all {purchase.items.length} items.
+                Confirming receipt will automatically log a PURCHASE stock
+                movement in the inventory engine and replenish stock levels for
+                all {purchase.items.length} items.
               </span>
             </div>
           </div>

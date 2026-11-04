@@ -32,13 +32,13 @@ export function NavAuthActions({
       <div className={`items-center gap-2 ${className}`}>
         {isAdmin && (
           <LinkButton
-            href="/admin"
+            href="/dashboard"
             variant="outline"
             size="sm"
             className="border-meadow text-meadow-dark hover:bg-meadow-tint font-bold text-xs"
           >
             <Coffee className="w-3.5 h-3.5 mr-1 text-meadow" />
-            Admin Panel
+            Dashboard
           </LinkButton>
         )}
         <Link

@@ -197,7 +197,10 @@ export function SupplierDirectory({
                       Lifetime Spend
                     </span>
                     <span className="text-sm font-black text-forest">
-                      ${supplier.totalSpend.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                      $
+                      {supplier.totalSpend.toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                      })}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-2xl bg-cream/40">
