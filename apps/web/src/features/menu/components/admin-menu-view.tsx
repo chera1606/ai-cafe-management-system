@@ -61,7 +61,8 @@ export function AdminMenuView() {
               Catalog & Recipe Formulations
             </h1>
             <p className="text-xs text-slate-500">
-              Menu item offerings, pricing, station preparation routing, and recipe Bill of Materials (BOM).
+              Menu item offerings, pricing, station preparation routing, and
+              recipe Bill of Materials (BOM).
             </p>
           </div>
         </div>
