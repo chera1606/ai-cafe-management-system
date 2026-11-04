@@ -140,6 +140,44 @@ export async function getOrderById(
 }
 
 /**
+ * Retrieves all orders for back-office staff with optional filters.
+ */
+export async function getAllOrders(query?: {
+  status?: OrderStatus;
+  orderType?: OrderType;
+  limit?: number;
+}): Promise<OrderDetailResponse[]> {
+  const signal = AbortSignal.timeout(10000);
+  const searchParams = new URLSearchParams();
+  if (query?.status) searchParams.set("status", query.status);
+  if (query?.orderType) searchParams.set("orderType", query.orderType);
+  if (query?.limit) searchParams.set("limit", String(query.limit));
+  const qs = searchParams.toString();
+  const res = await apiClient<{ data: OrderDetailResponse[]; total: number } | OrderDetailResponse[]>(
+    `/orders${qs ? `?${qs}` : ""}`,
+    { method: "GET", signal },
+  );
+  if (Array.isArray(res)) return res;
+  return res.data || [];
+}
+
+/**
+ * Updates order lifecycle status (Staff / KDS Station).
+ */
+export async function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+  notes?: string,
+): Promise<OrderDetailResponse> {
+  const signal = AbortSignal.timeout(10000);
+  return apiClient<OrderDetailResponse>(`/orders/${orderId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status, notes }),
+    signal,
+  });
+}
+
+/**
  * Requests cancellation of an order before preparation starts.
  */
 export async function cancelOrder(
@@ -177,7 +215,10 @@ export function recordPlacedOrderId(orderId: string): void {
     const existing: string[] = raw ? JSON.parse(raw) : [];
     if (!existing.includes(orderId)) {
       existing.unshift(orderId);
-      localStorage.setItem(LOCAL_ORDERS_KEY, JSON.stringify(existing.slice(0, 50)));
+      localStorage.setItem(
+        LOCAL_ORDERS_KEY,
+        JSON.stringify(existing.slice(0, 50)),
+      );
     }
   } catch {
     // Non-fatal

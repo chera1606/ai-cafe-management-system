@@ -63,7 +63,8 @@ export function validateCancellationReason(reason: string | null | undefined): {
   if (!reason || reason.trim().length < 5) {
     return {
       valid: false,
-      message: "A cancellation reason of at least 5 characters is required for auditing.",
+      message:
+        "A cancellation reason of at least 5 characters is required for auditing.",
     };
   }
   return { valid: true };
@@ -79,7 +80,8 @@ export function validateCreditAdjustment(
   if (!reason || reason.trim().length < 8) {
     return {
       valid: false,
-      message: "A detailed reason (at least 8 characters) is required for financial auditing.",
+      message:
+        "A detailed reason (at least 8 characters) is required for financial auditing.",
     };
   }
   return { valid: true };

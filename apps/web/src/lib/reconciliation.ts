@@ -27,7 +27,8 @@ export function calculateVariance(
   actualPhysicalCount: number,
   expectedClosingStock: number,
 ): { variance: number; isBalanced: boolean } {
-  const variance = Math.round((actualPhysicalCount - expectedClosingStock) * 100) / 100;
+  const variance =
+    Math.round((actualPhysicalCount - expectedClosingStock) * 100) / 100;
   return {
     variance,
     isBalanced: Math.abs(variance) < 0.001,

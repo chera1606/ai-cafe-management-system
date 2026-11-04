@@ -43,7 +43,9 @@ describe("canTransitionOrder", () => {
 
 describe("validateCancellationReason", () => {
   it("passes when reason exceeds minimum audit character threshold", () => {
-    const result = validateCancellationReason("Customer cancelled due to meeting");
+    const result = validateCancellationReason(
+      "Customer cancelled due to meeting",
+    );
     expect(result.valid).toBe(true);
   });
 
@@ -56,7 +58,10 @@ describe("validateCancellationReason", () => {
 
 describe("validateCreditAdjustment", () => {
   it("passes when adjustment amount is non-zero and has audit justification", () => {
-    const result = validateCreditAdjustment(-450, "Approved billing correction from ticket #9812");
+    const result = validateCreditAdjustment(
+      -450,
+      "Approved billing correction from ticket #9812",
+    );
     expect(result.valid).toBe(true);
   });
 

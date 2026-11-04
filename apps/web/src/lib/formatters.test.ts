@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatDuration, formatETB, formatNumber, formatPercentage } from "./formatters";
+import {
+  formatDuration,
+  formatETB,
+  formatNumber,
+  formatPercentage,
+} from "./formatters";
 
 describe("formatETB", () => {
   it("formats positive numbers with ETB currency symbol and two decimals", () => {

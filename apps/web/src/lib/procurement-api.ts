@@ -51,7 +51,11 @@ export interface ProcurementAnalytics {
   totalOrders: number;
   activeSuppliersCount: number;
   pendingShipmentsCount: number;
-  spendBySupplier: Array<{ supplierName: string; totalSpend: number; orderCount: number }>;
+  spendBySupplier: Array<{
+    supplierName: string;
+    totalSpend: number;
+    orderCount: number;
+  }>;
   spendByCategory: Record<string, number>;
   recentPurchases: PurchaseEntity[];
 }
@@ -279,7 +283,8 @@ export async function fetchSupplierById(
     );
   } catch {
     const s =
-      FALLBACK_SUPPLIERS.find((item) => item.id === id) || FALLBACK_SUPPLIERS[0]!;
+      FALLBACK_SUPPLIERS.find((item) => item.id === id) ||
+      FALLBACK_SUPPLIERS[0]!;
     const p = FALLBACK_PURCHASES.filter((item) => item.supplierId === id);
     return { ...s, purchases: p };
   }

@@ -22,7 +22,8 @@ export interface RealtimeEvent<T = unknown> {
 type EventListener = (event: RealtimeEvent) => void;
 
 class RealtimeEventBus {
-  private listeners: Map<RealtimeEventType | "*", Set<EventListener>> = new Map();
+  private listeners: Map<RealtimeEventType | "*", Set<EventListener>> =
+    new Map();
   private isConnected = true;
   private connectionListeners: Set<(connected: boolean) => void> = new Set();
   private intervalId: NodeJS.Timeout | null = null;
@@ -33,7 +34,10 @@ class RealtimeEventBus {
     }
   }
 
-  public subscribe(type: RealtimeEventType | "*", listener: EventListener): () => void {
+  public subscribe(
+    type: RealtimeEventType | "*",
+    listener: EventListener,
+  ): () => void {
     if (!this.listeners.has(type)) {
       this.listeners.set(type, new Set());
     }
@@ -80,7 +84,9 @@ class RealtimeEventBus {
     }
   }
 
-  public onConnectionChange(listener: (connected: boolean) => void): () => void {
+  public onConnectionChange(
+    listener: (connected: boolean) => void,
+  ): () => void {
     this.connectionListeners.add(listener);
     listener(this.isConnected);
     return () => {

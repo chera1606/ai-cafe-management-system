@@ -231,8 +231,14 @@ export async function fetchCreditAnalytics(): Promise<CreditAnalytics> {
       if (a.status === "FROZEN") frozenCount += 1;
     }
 
-    const available = Math.max(0, Number((totalLimit - totalBalance).toFixed(2)));
-    const util = totalLimit > 0 ? Number(((totalBalance / totalLimit) * 100).toFixed(1)) : 0;
+    const available = Math.max(
+      0,
+      Number((totalLimit - totalBalance).toFixed(2)),
+    );
+    const util =
+      totalLimit > 0
+        ? Number(((totalBalance / totalLimit) * 100).toFixed(1))
+        : 0;
 
     return {
       totalAccounts: FALLBACK_ACCOUNTS.length,
@@ -251,9 +257,9 @@ export async function fetchCreditAccountById(
   id: string,
 ): Promise<CreditAccountEntity & { transactions: CreditTransactionEntity[] }> {
   try {
-    return await apiClient<CreditAccountEntity & { transactions: CreditTransactionEntity[] }>(
-      `/credit/accounts/${id}`,
-    );
+    return await apiClient<
+      CreditAccountEntity & { transactions: CreditTransactionEntity[] }
+    >(`/credit/accounts/${id}`);
   } catch {
     const acc =
       FALLBACK_ACCOUNTS.find((a) => a.id === id) || FALLBACK_ACCOUNTS[0]!;
@@ -266,7 +272,9 @@ export async function fetchCreditAccountByCustomerId(
   customerId: string,
 ): Promise<CreditAccountEntity | null> {
   try {
-    return await apiClient<CreditAccountEntity>(`/credit/accounts/customer/${customerId}`);
+    return await apiClient<CreditAccountEntity>(
+      `/credit/accounts/customer/${customerId}`,
+    );
   } catch {
     return FALLBACK_ACCOUNTS.find((a) => a.customerId === customerId) || null;
   }
@@ -308,13 +316,12 @@ export async function chargeCreditAccount(
     notes?: string;
   },
 ): Promise<CreditAccountEntity & { transaction: CreditTransactionEntity }> {
-  return apiClient<CreditAccountEntity & { transaction: CreditTransactionEntity }>(
-    `/credit/accounts/${id}/charge`,
-    {
-      method: "POST",
-      body: JSON.stringify(data),
-    },
-  );
+  return apiClient<
+    CreditAccountEntity & { transaction: CreditTransactionEntity }
+  >(`/credit/accounts/${id}/charge`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function recordCreditPayment(
@@ -326,13 +333,12 @@ export async function recordCreditPayment(
     notes?: string;
   },
 ): Promise<CreditAccountEntity & { transaction: CreditTransactionEntity }> {
-  return apiClient<CreditAccountEntity & { transaction: CreditTransactionEntity }>(
-    `/credit/accounts/${id}/payment`,
-    {
-      method: "POST",
-      body: JSON.stringify(data),
-    },
-  );
+  return apiClient<
+    CreditAccountEntity & { transaction: CreditTransactionEntity }
+  >(`/credit/accounts/${id}/payment`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }
 
 export async function adjustCreditBalance(
@@ -342,11 +348,10 @@ export async function adjustCreditBalance(
     reason: string;
   },
 ): Promise<CreditAccountEntity & { transaction: CreditTransactionEntity }> {
-  return apiClient<CreditAccountEntity & { transaction: CreditTransactionEntity }>(
-    `/credit/accounts/${id}/adjust`,
-    {
-      method: "POST",
-      body: JSON.stringify(data),
-    },
-  );
+  return apiClient<
+    CreditAccountEntity & { transaction: CreditTransactionEntity }
+  >(`/credit/accounts/${id}/adjust`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
 }

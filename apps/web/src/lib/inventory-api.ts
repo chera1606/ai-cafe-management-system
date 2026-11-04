@@ -272,7 +272,9 @@ const FALLBACK_PANTRY_ITEMS: InventoryItemEntity[] = [
   },
 ];
 
-function computeFallbackMetrics(items: InventoryItemEntity[]): InventoryMetrics {
+function computeFallbackMetrics(
+  items: InventoryItemEntity[],
+): InventoryMetrics {
   let lowStockCount = 0;
   let outOfStockCount = 0;
   let healthyCount = 0;
@@ -318,7 +320,9 @@ export async function fetchInventory(params?: {
   const endpoint = `/inventory${query.toString() ? `?${query.toString()}` : ""}`;
 
   try {
-    return await apiClient<InventoryListResponse>(endpoint, { skipAuth: false });
+    return await apiClient<InventoryListResponse>(endpoint, {
+      skipAuth: false,
+    });
   } catch {
     // Graceful offline fallback
     let filtered = [...FALLBACK_PANTRY_ITEMS];
@@ -347,7 +351,9 @@ export async function fetchInventory(params?: {
 
 export async function fetchLowStockAlerts(): Promise<InventoryItemEntity[]> {
   try {
-    return await apiClient<InventoryItemEntity[]>("/inventory/alerts/low-stock");
+    return await apiClient<InventoryItemEntity[]>(
+      "/inventory/alerts/low-stock",
+    );
   } catch {
     return FALLBACK_PANTRY_ITEMS.filter(
       (i) => i.currentQuantity <= i.reorderLevel,
@@ -370,7 +376,8 @@ export async function fetchInventoryItemDetail(
     return await apiClient<InventoryItemDetail>(`/inventory/${id}`);
   } catch {
     const item =
-      FALLBACK_PANTRY_ITEMS.find((i) => i.id === id) || FALLBACK_PANTRY_ITEMS[0]!;
+      FALLBACK_PANTRY_ITEMS.find((i) => i.id === id) ||
+      FALLBACK_PANTRY_ITEMS[0]!;
     return {
       ...item,
       recentMovements: [
@@ -601,7 +608,9 @@ export async function fetchWasteAnalytics(): Promise<WasteAnalytics> {
 
       const reasonEntry = byReason[r.reason] ?? { count: 0, cost: 0 };
       reasonEntry.count += 1;
-      reasonEntry.cost = Number((reasonEntry.cost + r.estimatedCost).toFixed(2));
+      reasonEntry.cost = Number(
+        (reasonEntry.cost + r.estimatedCost).toFixed(2),
+      );
       byReason[r.reason] = reasonEntry;
 
       const deptEntry = byDepartment[r.department] ?? { count: 0, cost: 0 };
@@ -624,7 +633,9 @@ export async function fetchWasteAnalytics(): Promise<WasteAnalytics> {
 export async function fetchRecipeCost(
   menuItemId: string,
 ): Promise<RecipeCostBreakdown> {
-  return apiClient<RecipeCostBreakdown>(`/inventory/recipes/${menuItemId}/cost`);
+  return apiClient<RecipeCostBreakdown>(
+    `/inventory/recipes/${menuItemId}/cost`,
+  );
 }
 
 export async function depleteStockByRecipe(data: {

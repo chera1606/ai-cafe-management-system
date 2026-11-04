@@ -133,7 +133,9 @@ export async function verifyPayment(
 /**
  * Retrieves formatted itemized digital receipt for an order.
  */
-export async function getReceipt(orderId: string): Promise<DigitalReceiptResponse> {
+export async function getReceipt(
+  orderId: string,
+): Promise<DigitalReceiptResponse> {
   return apiClient<DigitalReceiptResponse>(`/payments/receipt/${orderId}`, {
     method: "GET",
   });
@@ -157,11 +159,13 @@ export async function processRefund(
   paymentId: string,
   payload: ProcessRefundPayload,
 ): Promise<{ id: string; amount: number; reason: string; status: string }> {
-  return apiClient<{ id: string; amount: number; reason: string; status: string }>(
-    `/payments/${paymentId}/refund`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    },
-  );
+  return apiClient<{
+    id: string;
+    amount: number;
+    reason: string;
+    status: string;
+  }>(`/payments/${paymentId}/refund`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
