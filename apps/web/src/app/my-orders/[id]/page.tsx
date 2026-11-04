@@ -258,12 +258,17 @@ export default function OrderTrackerPage() {
                         Electronic Fiscal Receipt
                       </div>
                       <div className="text-[11px] text-stone-500">
-                        Itemized breakdown with 15% VAT &amp; verification QR code
+                        Itemized breakdown with 15% VAT &amp; verification QR
+                        code
                       </div>
                     </div>
                   </div>
                   <Link href={`/my-orders/${orderId}/receipt`}>
-                    <Button variant="outline" size="sm" className="text-xs font-semibold shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs font-semibold shrink-0"
+                    >
                       View Receipt
                     </Button>
                   </Link>

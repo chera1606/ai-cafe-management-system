@@ -154,7 +154,9 @@ export function PaymentMethodSelector({
                     : "border-stone-300 bg-white",
                 )}
               >
-                {isSelected && <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />}
+                {isSelected && (
+                  <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+                )}
               </div>
             </button>
           );
@@ -167,12 +169,15 @@ export function PaymentMethodSelector({
           <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
             <QrCode className="w-4 h-4 text-amber-700" />
             <span>
-              {selectedMethod === "TELEBIRR" ? "Telebirr USSD / QR Push" : "CBE Birr Account Transfer"}
+              {selectedMethod === "TELEBIRR"
+                ? "Telebirr USSD / QR Push"
+                : "CBE Birr Account Transfer"}
             </span>
           </div>
           <p className="text-xs text-amber-800 leading-relaxed">
             Upon placing the order, an electronic request of{" "}
-            <strong>${orderTotal.toFixed(2)}</strong> will be registered. You may optionally enter your mobile number or confirmation code below:
+            <strong>${orderTotal.toFixed(2)}</strong> will be registered. You
+            may optionally enter your mobile number or confirmation code below:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
@@ -219,7 +224,9 @@ export function PaymentMethodSelector({
             <span>Card Terminal / Web Gateway</span>
           </div>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Card settlement is processed via tokenized checkout. You will be directed to finalize authorization or pay on the wireless POS upon table presentation.
+            Card settlement is processed via tokenized checkout. You will be
+            directed to finalize authorization or pay on the wireless POS upon
+            table presentation.
           </p>
         </div>
       )}
@@ -232,7 +239,9 @@ export function PaymentMethodSelector({
             <span>Corporate / Patron Monthly Ledger</span>
           </div>
           <p className="text-xs text-blue-800 leading-relaxed">
-            This order will be added to your verified monthly balance. An itemized invoice will be delivered to your registered email at billing cycle close.
+            This order will be added to your verified monthly balance. An
+            itemized invoice will be delivered to your registered email at
+            billing cycle close.
           </p>
         </div>
       )}

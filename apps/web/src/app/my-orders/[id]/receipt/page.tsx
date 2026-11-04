@@ -20,10 +20,7 @@ import { useEffect, useState } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
-import {
-  type DigitalReceiptResponse,
-  getReceipt,
-} from "@/lib/payments-api";
+import { type DigitalReceiptResponse, getReceipt } from "@/lib/payments-api";
 import { cn } from "@/lib/utils";
 
 export default function OrderReceiptPage() {
@@ -274,36 +271,50 @@ export default function OrderReceiptPage() {
             <div className="border-t border-dashed border-stone-300 pt-4 space-y-2 text-xs">
               <div className="flex justify-between text-stone-600">
                 <span>Subtotal</span>
-                <span className="font-mono">${receipt.subtotal.toFixed(2)}</span>
+                <span className="font-mono">
+                  ${receipt.subtotal.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between text-stone-600">
                 <span>Value Added Tax (VAT 15%)</span>
-                <span className="font-mono">${receipt.taxAmount.toFixed(2)}</span>
+                <span className="font-mono">
+                  ${receipt.taxAmount.toFixed(2)}
+                </span>
               </div>
               {receipt.deliveryFee > 0 && (
                 <div className="flex justify-between text-stone-600">
                   <span>Delivery Fee</span>
-                  <span className="font-mono">${receipt.deliveryFee.toFixed(2)}</span>
+                  <span className="font-mono">
+                    ${receipt.deliveryFee.toFixed(2)}
+                  </span>
                 </div>
               )}
               {receipt.tipAmount > 0 && (
                 <div className="flex justify-between text-stone-600">
                   <span>Staff Gratuity / Tip</span>
-                  <span className="font-mono">${receipt.tipAmount.toFixed(2)}</span>
+                  <span className="font-mono">
+                    ${receipt.tipAmount.toFixed(2)}
+                  </span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-stone-900 pt-2 border-t border-stone-300">
                 <span>Total Amount Due</span>
-                <span className="font-mono font-black">${receipt.totalAmount.toFixed(2)}</span>
+                <span className="font-mono font-black">
+                  ${receipt.totalAmount.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between text-xs font-semibold text-emerald-700 pt-1">
                 <span>Total Amount Settled</span>
-                <span className="font-mono">${receipt.amountPaid.toFixed(2)}</span>
+                <span className="font-mono">
+                  ${receipt.amountPaid.toFixed(2)}
+                </span>
               </div>
               {receipt.balanceDue > 0 && (
                 <div className="flex justify-between text-xs font-bold text-amber-700">
                   <span>Outstanding Balance</span>
-                  <span className="font-mono">${receipt.balanceDue.toFixed(2)}</span>
+                  <span className="font-mono">
+                    ${receipt.balanceDue.toFixed(2)}
+                  </span>
                 </div>
               )}
             </div>
@@ -315,7 +326,10 @@ export default function OrderReceiptPage() {
                   Payment Transactions
                 </div>
                 {receipt.payments.map((p) => (
-                  <div key={p.id} className="flex items-center justify-between text-stone-700">
+                  <div
+                    key={p.id}
+                    className="flex items-center justify-between text-stone-700"
+                  >
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{p.paymentMethod}</span>
                       {p.providerReference && (
@@ -325,7 +339,9 @@ export default function OrderReceiptPage() {
                       )}
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold">${p.amount.toFixed(2)}</span>
+                      <span className="font-mono font-bold">
+                        ${p.amount.toFixed(2)}
+                      </span>
                       <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-white border border-stone-200 font-semibold">
                         {p.status}
                       </span>
@@ -344,7 +360,8 @@ export default function OrderReceiptPage() {
                 Official Electronic Fiscal Receipt • {receipt.receiptNumber}
               </p>
               <p className="text-xs text-stone-500 font-serif italic">
-                Thank you for honoring our artisan coffee ritual and culinary heritage.
+                Thank you for honoring our artisan coffee ritual and culinary
+                heritage.
               </p>
             </div>
           </div>

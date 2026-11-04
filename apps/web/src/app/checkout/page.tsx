@@ -17,11 +17,11 @@ import { useAuth } from "@/context/auth-context";
 import { useCart } from "@/context/cart-context";
 import {
   type CreateOrderPayload,
-  MENU_ITEM_UUID_MAP,
   createOrder,
+  MENU_ITEM_UUID_MAP,
   recordPlacedOrderId,
 } from "@/lib/orders-api";
-import { type PaymentMethod, initiatePayment } from "@/lib/payments-api";
+import { initiatePayment, type PaymentMethod } from "@/lib/payments-api";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -116,8 +116,7 @@ export default function CheckoutPage() {
           return {
             menuItemId: resolvedId,
             quantity: it.quantity,
-            specialInstruction:
-              it.specialInstructions || it.notes || undefined,
+            specialInstruction: it.specialInstructions || it.notes || undefined,
           };
         }),
         guestCustomer: !isAuthenticated
@@ -146,7 +145,8 @@ export default function CheckoutPage() {
         await initiatePayment({
           orderId: createdOrder.id,
           paymentMethod,
-          customerPhone: paymentPhone.trim() || formData.phone.trim() || undefined,
+          customerPhone:
+            paymentPhone.trim() || formData.phone.trim() || undefined,
           providerReference: paymentTxnRef.trim() || undefined,
           notes: `Fulfilment: ${formData.orderType}. Method: ${paymentMethod}`,
         });

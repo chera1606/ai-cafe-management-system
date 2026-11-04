@@ -45,58 +45,61 @@ export default function CustomerOrdersHistoryPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [reorderingId, setReorderingId] = useState<string | null>(null);
 
-  const fetchOrders = useCallback(async (manual = false) => {
-    if (manual) setIsRefreshing(true);
-    else setIsLoading(true);
-    setErrorMsg(null);
+  const fetchOrders = useCallback(
+    async (manual = false) => {
+      if (manual) setIsRefreshing(true);
+      else setIsLoading(true);
+      setErrorMsg(null);
 
-    const orderMap = new Map<string, OrderDetailResponse>();
+      const orderMap = new Map<string, OrderDetailResponse>();
 
-    try {
-      // 1. Fetch server orders if authenticated
-      if (isAuthenticated) {
-        try {
-          const serverOrders = await getMyOrders();
-          for (const ord of serverOrders) {
-            orderMap.set(ord.id, ord);
-          }
-        } catch {
-          // Non-fatal if server has no account orders yet
-        }
-      }
-
-      // 2. Fetch locally recorded orders from this device (supports guest checkouts)
-      const localIds = getLocalOrderIds();
-      if (localIds.length > 0) {
-        const localFetches = localIds.map(async (id) => {
-          if (orderMap.has(id)) return;
+      try {
+        // 1. Fetch server orders if authenticated
+        if (isAuthenticated) {
           try {
-            const data = await getOrderById(id);
-            orderMap.set(data.id, data);
+            const serverOrders = await getMyOrders();
+            for (const ord of serverOrders) {
+              orderMap.set(ord.id, ord);
+            }
           } catch {
-            // Deleted or non-existent order
+            // Non-fatal if server has no account orders yet
           }
-        });
-        await Promise.allSettled(localFetches);
-      }
+        }
 
-      const merged = Array.from(orderMap.values()).sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+        // 2. Fetch locally recorded orders from this device (supports guest checkouts)
+        const localIds = getLocalOrderIds();
+        if (localIds.length > 0) {
+          const localFetches = localIds.map(async (id) => {
+            if (orderMap.has(id)) return;
+            try {
+              const data = await getOrderById(id);
+              orderMap.set(data.id, data);
+            } catch {
+              // Deleted or non-existent order
+            }
+          });
+          await Promise.allSettled(localFetches);
+        }
 
-      setOrders(merged);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setErrorMsg(err.message);
-      } else {
-        setErrorMsg("Unable to load order history.");
+        const merged = Array.from(orderMap.values()).sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        );
+
+        setOrders(merged);
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setErrorMsg(err.message);
+        } else {
+          setErrorMsg("Unable to load order history.");
+        }
+      } finally {
+        setIsLoading(false);
+        if (manual) setIsRefreshing(false);
       }
-    } finally {
-      setIsLoading(false);
-      if (manual) setIsRefreshing(false);
-    }
-  }, [isAuthenticated]);
+    },
+    [isAuthenticated],
+  );
 
   useEffect(() => {
     fetchOrders(false);
@@ -233,7 +236,8 @@ export default function CustomerOrdersHistoryPage() {
               Your Order History
             </h1>
             <p className="text-sm text-stone-500 mt-1">
-              Track active preparation, recall past receipts, and reorder your favorites.
+              Track active preparation, recall past receipts, and reorder your
+              favorites.
             </p>
           </div>
 
@@ -246,13 +250,20 @@ export default function CustomerOrdersHistoryPage() {
               className="text-xs font-semibold gap-1.5"
             >
               <RefreshCw
-                className={cn("w-3.5 h-3.5", isRefreshing && "animate-spin text-meadow")}
+                className={cn(
+                  "w-3.5 h-3.5",
+                  isRefreshing && "animate-spin text-meadow",
+                )}
               />
               <span>Refresh Orders</span>
             </Button>
 
             <Link href="/menu">
-              <Button variant="primary" size="sm" className="text-xs font-bold gap-1">
+              <Button
+                variant="primary"
+                size="sm"
+                className="text-xs font-bold gap-1"
+              >
                 <span>Order Now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
@@ -521,7 +532,9 @@ export default function CustomerOrdersHistoryPage() {
                           className="text-xs font-semibold gap-1.5"
                         >
                           <Clock className="w-3.5 h-3.5" />
-                          <span>{isActive ? "Track Live" : "Order Status"}</span>
+                          <span>
+                            {isActive ? "Track Live" : "Order Status"}
+                          </span>
                         </Button>
                       </Link>
 
