@@ -1,10 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { chargeCreditAccount } from "@/lib/credit-api";
-import { formatETB } from "@/lib/formatters";
-import { dashboardService } from "@/services/dashboard-service";
-import { type CustomerCreditAccount, type MenuItem } from "@/services/mock-data";
 import {
   AlertTriangle,
   ArrowRight,
@@ -23,6 +18,11 @@ import {
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { chargeCreditAccount } from "@/lib/credit-api";
+import { formatETB } from "@/lib/formatters";
+import { dashboardService } from "@/services/dashboard-service";
+import type { CustomerCreditAccount, MenuItem } from "@/services/mock-data";
 
 interface TicketItem {
   item: MenuItem;
@@ -37,13 +37,18 @@ export default function PosPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [ticket, setTicket] = useState<TicketItem[]>([]);
-  const [fulfillment, setFulfillment] = useState<"DINE_IN" | "TAKEAWAY">("DINE_IN");
+  const [fulfillment, setFulfillment] = useState<"DINE_IN" | "TAKEAWAY">(
+    "DINE_IN",
+  );
   const [tableNumber, setTableNumber] = useState("T-1");
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerCreditAccount | null>(null);
+  const [selectedCustomer, setSelectedCustomer] =
+    useState<CustomerCreditAccount | null>(null);
 
   // Payment Modal State
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"CASH" | "TELEBIRR" | "CREDIT" | "CBE_BIRR">("CASH");
+  const [paymentMethod, setPaymentMethod] = useState<
+    "CASH" | "TELEBIRR" | "CREDIT" | "CBE_BIRR"
+  >("CASH");
   const [cashTendered, setCashTendered] = useState<number>(0);
   const [receiptData, setReceiptData] = useState<any | null>(null);
 
@@ -59,11 +64,17 @@ export default function PosPage() {
     loadData();
   }, []);
 
-  const categories = ["All", ...Array.from(new Set(menuItems.map((i) => i.category)))];
+  const categories = [
+    "All",
+    ...Array.from(new Set(menuItems.map((i) => i.category))),
+  ];
 
   const filteredItems = menuItems.filter((item) => {
-    const matchesCat = selectedCategory === "All" || item.category === selectedCategory;
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCat =
+      selectedCategory === "All" || item.category === selectedCategory;
+    const matchesSearch = item.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
     return matchesCat && matchesSearch;
   });
 
@@ -72,7 +83,7 @@ export default function PosPage() {
       const existing = prev.find((t) => t.item.id === item.id);
       if (existing) {
         return prev.map((t) =>
-          t.item.id === item.id ? { ...t, quantity: t.quantity + 1 } : t
+          t.item.id === item.id ? { ...t, quantity: t.quantity + 1 } : t,
         );
       }
       return [...prev, { item, quantity: 1 }];
@@ -82,12 +93,17 @@ export default function PosPage() {
   const updateQuantity = (itemId: string, delta: number) => {
     setTicket((prev) =>
       prev
-        .map((t) => (t.item.id === itemId ? { ...t, quantity: t.quantity + delta } : t))
-        .filter((t) => t.quantity > 0)
+        .map((t) =>
+          t.item.id === itemId ? { ...t, quantity: t.quantity + delta } : t,
+        )
+        .filter((t) => t.quantity > 0),
     );
   };
 
-  const subtotal = ticket.reduce((sum, t) => sum + t.item.price * t.quantity, 0);
+  const subtotal = ticket.reduce(
+    (sum, t) => sum + t.item.price * t.quantity,
+    0,
+  );
   const tax = Math.round(subtotal * 0.15 * 100) / 100;
   const total = subtotal + tax;
 
@@ -108,7 +124,7 @@ export default function PosPage() {
       }
       if (selectedCustomer.availableCredit < total) {
         toast.error(
-          `Credit limit exceeded! Available: ${formatETB(selectedCustomer.availableCredit)}`
+          `Credit limit exceeded! Available: ${formatETB(selectedCustomer.availableCredit)}`,
         );
         return;
       }
@@ -133,7 +149,10 @@ export default function PosPage() {
       tableNumber: fulfillment === "DINE_IN" ? tableNumber : undefined,
       paymentMethod,
       cashTendered: paymentMethod === "CASH" ? cashTendered : undefined,
-      change: paymentMethod === "CASH" ? Math.max(0, cashTendered - total) : undefined,
+      change:
+        paymentMethod === "CASH"
+          ? Math.max(0, cashTendered - total)
+          : undefined,
       customer: selectedCustomer?.customerName,
     };
 
@@ -259,7 +278,7 @@ export default function PosPage() {
                 className="py-1 px-2.5 rounded-xl border border-border dark:border-[#283a2d] bg-white dark:bg-[#1b2820] text-xs font-bold text-forest dark:text-white"
               >
                 {Array.from({ length: 16 }).map((_, i) => (
-                  <option key={i} value={`T-${i + 1}`}>
+                  <option key={`pos-table-opt-${i + 1}`} value={`T-${i + 1}`}>
                     Table {i + 1}
                   </option>
                 ))}
@@ -273,14 +292,19 @@ export default function PosPage() {
           {ticket.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center text-sage text-xs py-12">
               <ShoppingBag className="w-10 h-10 text-stone-300 mb-2 stroke-[1.5]" />
-              <p className="font-bold text-forest dark:text-stone-300">Ticket is Empty</p>
+              <p className="font-bold text-forest dark:text-stone-300">
+                Ticket is Empty
+              </p>
               <p className="text-[11px] text-stone-400 mt-0.5">
                 Tap items on the left to add them to this order.
               </p>
             </div>
           ) : (
             ticket.map((t) => (
-              <div key={t.item.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+              <div
+                key={t.item.id}
+                className="py-2.5 flex items-center justify-between gap-3 text-xs"
+              >
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-forest dark:text-white truncate">
                     {t.item.name}
@@ -323,11 +347,15 @@ export default function PosPage() {
           <div className="space-y-1 text-xs">
             <div className="flex justify-between text-sage">
               <span>Estimated Subtotal:</span>
-              <span className="tabular-nums font-semibold">{formatETB(subtotal)}</span>
+              <span className="tabular-nums font-semibold">
+                {formatETB(subtotal)}
+              </span>
             </div>
             <div className="flex justify-between text-sage">
               <span>VAT (15%):</span>
-              <span className="tabular-nums font-semibold">{formatETB(tax)}</span>
+              <span className="tabular-nums font-semibold">
+                {formatETB(tax)}
+              </span>
             </div>
             <div className="flex justify-between text-base font-black text-forest dark:text-white border-t border-border/80 dark:border-[#283a2d] pt-1.5">
               <span>Total Due:</span>
@@ -356,7 +384,9 @@ export default function PosPage() {
                 <h3 className="text-base font-bold font-display text-forest dark:text-white">
                   Tender & Settle Payment
                 </h3>
-                <p className="text-xs text-sage">Total Due: {formatETB(total)}</p>
+                <p className="text-xs text-sage">
+                  Total Due: {formatETB(total)}
+                </p>
               </div>
               <button
                 type="button"
@@ -369,20 +399,22 @@ export default function PosPage() {
 
             {/* Payment Method Selector */}
             <div className="grid grid-cols-4 gap-2 text-xs">
-              {(["CASH", "TELEBIRR", "CBE_BIRR", "CREDIT"] as const).map((method) => (
-                <button
-                  key={method}
-                  type="button"
-                  onClick={() => setPaymentMethod(method)}
-                  className={`p-3 rounded-2xl border font-bold text-center transition-all cursor-pointer ${
-                    paymentMethod === method
-                      ? "border-meadow bg-meadow-tint text-meadow-dark dark:text-emerald-400 shadow-2xs"
-                      : "border-border dark:border-[#283a2d] text-sage hover:bg-stone-50"
-                  }`}
-                >
-                  {method.replace("_", " ")}
-                </button>
-              ))}
+              {(["CASH", "TELEBIRR", "CBE_BIRR", "CREDIT"] as const).map(
+                (method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    onClick={() => setPaymentMethod(method)}
+                    className={`p-3 rounded-2xl border font-bold text-center transition-all cursor-pointer ${
+                      paymentMethod === method
+                        ? "border-meadow bg-meadow-tint text-meadow-dark dark:text-emerald-400 shadow-2xs"
+                        : "border-border dark:border-[#283a2d] text-sage hover:bg-stone-50"
+                    }`}
+                  >
+                    {method.replace("_", " ")}
+                  </button>
+                ),
+              )}
             </div>
 
             {/* Cash Tender Details & Change Calculator */}
@@ -418,7 +450,9 @@ export default function PosPage() {
                 <select
                   value={selectedCustomer?.id || ""}
                   onChange={(e) => {
-                    const c = customers.find((cust) => cust.id === e.target.value);
+                    const c = customers.find(
+                      (cust) => cust.id === e.target.value,
+                    );
                     setSelectedCustomer(c || null);
                   }}
                   className="w-full p-2.5 rounded-xl border border-border dark:border-[#283a2d] text-xs font-bold"
@@ -426,7 +460,8 @@ export default function PosPage() {
                   <option value="">-- Choose Account --</option>
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.customerName} (Available: {formatETB(c.availableCredit)})
+                      {c.customerName} (Available:{" "}
+                      {formatETB(c.availableCredit)})
                     </option>
                   ))}
                 </select>
@@ -435,11 +470,15 @@ export default function PosPage() {
                   <div className="p-2.5 rounded-xl bg-white dark:bg-[#1b2820] border border-border dark:border-[#283a2d] space-y-1">
                     <div className="flex justify-between">
                       <span className="text-sage">Credit Limit:</span>
-                      <span className="font-bold">{formatETB(selectedCustomer.creditLimit)}</span>
+                      <span className="font-bold">
+                        {formatETB(selectedCustomer.creditLimit)}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sage">Available Remaining:</span>
-                      <span className="font-bold text-meadow-dark">{formatETB(selectedCustomer.availableCredit)}</span>
+                      <span className="font-bold text-meadow-dark">
+                        {formatETB(selectedCustomer.availableCredit)}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -467,7 +506,9 @@ export default function PosPage() {
               <h2 className="font-bold text-sm text-forest dark:text-white uppercase tracking-wider">
                 SABLE CAFE ADDIS
               </h2>
-              <p className="text-[10px] text-sage">Bole Sub-City, Addis Ababa, Ethiopia</p>
+              <p className="text-[10px] text-sage">
+                Bole Sub-City, Addis Ababa, Ethiopia
+              </p>
               <p className="text-[10px] text-sage">VAT TIN: 0098412851</p>
               <p className="text-[11px] font-bold text-forest dark:text-white mt-1">
                 Receipt #{receiptData.orderNumber}

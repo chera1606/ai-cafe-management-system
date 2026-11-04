@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Check,
   CheckCircle2,
@@ -11,6 +10,7 @@ import {
   UtensilsCrossed,
   XCircle,
 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { isBaristaItem } from "@/lib/kds-api";
 import type { OrderDetailResponse, OrderStatus } from "@/lib/orders-api";
@@ -58,7 +58,8 @@ export function KdsTicketCard({
   };
 
   const handleCancel = async () => {
-    const reason = prompt("Enter reason for kitchen cancellation / 86:") || undefined;
+    const reason =
+      prompt("Enter reason for kitchen cancellation / 86:") || undefined;
     if (reason === null) return;
     setIsUpdating(true);
     try {
@@ -69,7 +70,8 @@ export function KdsTicketCard({
   };
 
   // Determine station styling
-  const orderNumber = order.orderNumber || order.orderCode || order.id.slice(0, 8).toUpperCase();
+  const orderNumber =
+    order.orderNumber || order.orderCode || order.id.slice(0, 8).toUpperCase();
   const isAllChecked =
     order.items.length > 0 && order.items.every((it) => checkedItems[it.id]);
 
@@ -79,7 +81,8 @@ export function KdsTicketCard({
         "flex flex-col justify-between rounded-xl border bg-card text-card-foreground shadow-sm transition-all overflow-hidden",
         order.status === "PENDING" && "border-amber-500/50 bg-amber-500/[0.02]",
         order.status === "PREPARING" && "border-blue-500/40 shadow-blue-500/5",
-        order.status === "READY" && "border-emerald-500/40 bg-emerald-500/[0.02]",
+        order.status === "READY" &&
+          "border-emerald-500/40 bg-emerald-500/[0.02]",
         order.status === "COMPLETED" && "opacity-75 border-border/40",
       )}
     >

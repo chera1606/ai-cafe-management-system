@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ChefHat,
@@ -14,6 +13,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 interface PosHeaderProps {
@@ -150,7 +150,9 @@ export function PosHeader({
           size="sm"
           onClick={toggleFullscreen}
           className="border-stone-700 bg-stone-800 text-stone-300 hover:text-white hover:bg-stone-700 px-2.5"
-          title={isFullscreen ? "Exit kiosk fullscreen" : "Enter kiosk fullscreen"}
+          title={
+            isFullscreen ? "Exit kiosk fullscreen" : "Enter kiosk fullscreen"
+          }
         >
           {isFullscreen ? (
             <Minimize2 className="w-4 h-4" />

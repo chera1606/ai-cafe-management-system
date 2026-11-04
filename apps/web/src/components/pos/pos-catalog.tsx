@@ -1,8 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Coffee, Flame, Plus, Search, Sparkles, Utensils, X } from "lucide-react";
+import {
+  Coffee,
+  Flame,
+  Plus,
+  Search,
+  Sparkles,
+  Utensils,
+  X,
+} from "lucide-react";
 import Image from "next/image";
+import { useMemo, useState } from "react";
 import { MENU_ITEMS } from "@/data/menu-items.data";
 import type { MenuItem } from "@/data/types";
 import { cn } from "@/lib/utils";
@@ -28,11 +36,29 @@ export function PosCatalog({ onSelectItem }: PosCatalogProps) {
     return MENU_ITEMS.filter((item) => {
       // Category filter
       if (selectedCategory !== "ALL") {
-        if (selectedCategory === "coffee" && item.categoryId !== "coffee") return false;
-        if (selectedCategory === "pastry" && item.categoryId !== "pastry") return false;
-        if (selectedCategory === "savory" && item.categoryId !== "savory") return false;
-        if (selectedCategory === "heritage" && !item.tags?.some((t) => t.toLowerCase().includes("heritage") || t.toLowerCase().includes("ritual") || item.name.toLowerCase().includes("jebena"))) return false;
-        if (selectedCategory === "cold-drinks" && item.categoryId !== "cold-drinks" && !item.name.toLowerCase().includes("cold") && !item.name.toLowerCase().includes("juice")) return false;
+        if (selectedCategory === "coffee" && item.categoryId !== "coffee")
+          return false;
+        if (selectedCategory === "pastry" && item.categoryId !== "pastry")
+          return false;
+        if (selectedCategory === "savory" && item.categoryId !== "savory")
+          return false;
+        if (
+          selectedCategory === "heritage" &&
+          !item.tags?.some(
+            (t) =>
+              t.toLowerCase().includes("heritage") ||
+              t.toLowerCase().includes("ritual") ||
+              item.name.toLowerCase().includes("jebena"),
+          )
+        )
+          return false;
+        if (
+          selectedCategory === "cold-drinks" &&
+          item.categoryId !== "cold-drinks" &&
+          !item.name.toLowerCase().includes("cold") &&
+          !item.name.toLowerCase().includes("juice")
+        )
+          return false;
       }
 
       // Search query filter
@@ -40,7 +66,9 @@ export function PosCatalog({ onSelectItem }: PosCatalogProps) {
         const query = searchQuery.toLowerCase();
         const matchesName = item.name.toLowerCase().includes(query);
         const matchesDesc = item.description?.toLowerCase().includes(query);
-        const matchesTag = item.tags?.some((t) => t.toLowerCase().includes(query));
+        const matchesTag = item.tags?.some((t) =>
+          t.toLowerCase().includes(query),
+        );
         return matchesName || matchesDesc || matchesTag;
       }
 
@@ -98,8 +126,12 @@ export function PosCatalog({ onSelectItem }: PosCatalogProps) {
         {filteredItems.length === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-center text-stone-400 space-y-2">
             <Search className="w-8 h-8 opacity-40" />
-            <p className="text-sm font-semibold">No menu items match your query</p>
-            <p className="text-xs text-stone-500">Try clearing the search or category filter</p>
+            <p className="text-sm font-semibold">
+              No menu items match your query
+            </p>
+            <p className="text-xs text-stone-500">
+              Try clearing the search or category filter
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">

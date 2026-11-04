@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   CreditCard,
   Edit2,
@@ -12,6 +11,7 @@ import {
   User,
   UtensilsCrossed,
 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { OrderType } from "@/lib/orders-api";
 import { cn } from "@/lib/utils";
@@ -172,7 +172,10 @@ export function PosTicket({
           </div>
         ) : (
           items.map((item) => (
-            <div key={item.id} className="py-3 first:pt-0 last:pb-0 space-y-1.5">
+            <div
+              key={item.id}
+              className="py-3 first:pt-0 last:pb-0 space-y-1.5"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="font-semibold text-xs sm:text-sm text-stone-900 dark:text-stone-100 line-clamp-1">
@@ -226,7 +229,9 @@ export function PosTicket({
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+                      onClick={() =>
+                        onUpdateQuantity(item.id, item.quantity - 1)
+                      }
                       className="w-6 h-6 rounded-md bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300"
                     >
                       <Minus className="w-3 h-3" />
@@ -238,7 +243,9 @@ export function PosTicket({
 
                     <button
                       type="button"
-                      onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                      onClick={() =>
+                        onUpdateQuantity(item.id, item.quantity + 1)
+                      }
                       className="w-6 h-6 rounded-md bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300"
                     >
                       <Plus className="w-3 h-3" />

@@ -1,9 +1,5 @@
 "use client";
 
-import { StatusBadge } from "@/components/ui/status-badge";
-import { formatElapsedMinutes } from "@/lib/formatters";
-import { dashboardService } from "@/services/dashboard-service";
-import { type Order } from "@/services/mock-data";
 import {
   AlertCircle,
   Bell,
@@ -20,33 +16,43 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatElapsedMinutes } from "@/lib/formatters";
+import { dashboardService } from "@/services/dashboard-service";
+import type { Order } from "@/services/mock-data";
 
 export default function KitchenDisplayPage() {
   const [orders, setOrders] = useState<Order[]>([]);
-  const [activeStation, setActiveStation] = useState<"ALL" | "HOT_KITCHEN" | "ESPRESSO_BAR" | "BAKERY">("ALL");
+  const [activeStation, setActiveStation] = useState<
+    "ALL" | "HOT_KITCHEN" | "ESPRESSO_BAR" | "BAKERY"
+  >("ALL");
   const [isSoundMuted, setIsSoundMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [reportModalItem, setReportModalItem] = useState<string | null>(null);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const data = await dashboardService.getOrders();
       // Filter orders relevant to kitchen
       setOrders(
-        data.filter((o) => ["PENDING", "CONFIRMED", "PREPARING", "READY"].includes(o.orderStatus))
+        data.filter((o) =>
+          ["PENDING", "CONFIRMED", "PREPARING", "READY"].includes(
+            o.orderStatus,
+          ),
+        ),
       );
     } catch (e) {
       toast.error("Failed to refresh KDS queue");
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchOrders();
     const interval = setInterval(fetchOrders, 10000); // 10s auto refresh
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchOrders]);
 
   // Columns
   const newOrders = orders.filter((o) => o.orderStatus === "PENDING");
@@ -55,9 +61,16 @@ export default function KitchenDisplayPage() {
   const readyOrders = orders.filter((o) => o.orderStatus === "READY");
 
   // Move forward in status pipeline
-  const advanceOrder = async (orderId: string, nextStatus: Order["orderStatus"]) => {
+  const advanceOrder = async (
+    orderId: string,
+    nextStatus: Order["orderStatus"],
+  ) => {
     try {
-      const updated = await dashboardService.updateOrderStatus(orderId, nextStatus, "Kitchen Expediter");
+      const updated = await dashboardService.updateOrderStatus(
+        orderId,
+        nextStatus,
+        "Kitchen Expediter",
+      );
       setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
       toast.success(`Ticket ${updated.orderNumber} moved to ${nextStatus}`);
     } catch (e: any) {
@@ -78,7 +91,11 @@ export default function KitchenDisplayPage() {
     }
   };
 
-  const renderOrderCard = (order: Order, nextStatus?: Order["orderStatus"], nextLabel?: string) => {
+  const renderOrderCard = (
+    order: Order,
+    nextStatus?: Order["orderStatus"],
+    nextLabel?: string,
+  ) => {
     const elapsed = formatElapsedMinutes(order.createdAt);
     const isUrgent = elapsed.minutes >= 15;
     const isWarning = elapsed.minutes >= 8 && !isUrgent;
@@ -90,8 +107,8 @@ export default function KitchenDisplayPage() {
           isUrgent
             ? "border-rose-400 ring-2 ring-rose-400/20"
             : isWarning
-            ? "border-amber-400"
-            : "border-border dark:border-[#283a2d]"
+              ? "border-amber-400"
+              : "border-border dark:border-[#283a2d]"
         }`}
       >
         {/* Card Header */}
@@ -105,8 +122,8 @@ export default function KitchenDisplayPage() {
                 isUrgent
                   ? "bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400 animate-pulse"
                   : isWarning
-                  ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
-                  : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                    ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
+                    : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -116,7 +133,9 @@ export default function KitchenDisplayPage() {
 
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-forest dark:text-stone-200">
-              {order.tableNumber ? `Table ${order.tableNumber}` : order.fulfillmentType}
+              {order.tableNumber
+                ? `Table ${order.tableNumber}`
+                : order.fulfillmentType}
             </span>
             <span className="text-[11px] text-sage">{order.customerName}</span>
           </div>
@@ -200,7 +219,11 @@ export default function KitchenDisplayPage() {
             title={isSoundMuted ? "Sound alerts muted" : "Sound alerts active"}
             className="p-2 rounded-xl border border-border dark:border-[#283a2d] bg-stone-50 dark:bg-[#141f18] text-forest dark:text-stone-300 hover:bg-stone-100"
           >
-            {isSoundMuted ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4 text-meadow" />}
+            {isSoundMuted ? (
+              <VolumeX className="w-4 h-4 text-rose-500" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-meadow" />
+            )}
           </button>
 
           <button
@@ -209,7 +232,11 @@ export default function KitchenDisplayPage() {
             title={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen KDS"}
             className="p-2 rounded-xl border border-border dark:border-[#283a2d] bg-stone-50 dark:bg-[#141f18] text-forest dark:text-stone-300 hover:bg-stone-100"
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? (
+              <Minimize2 className="w-4 h-4" />
+            ) : (
+              <Maximize2 className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
@@ -231,7 +258,9 @@ export default function KitchenDisplayPage() {
           </div>
 
           <div className="space-y-3">
-            {newOrders.map((o) => renderOrderCard(o, "CONFIRMED", "Accept Ticket"))}
+            {newOrders.map((o) =>
+              renderOrderCard(o, "CONFIRMED", "Accept Ticket"),
+            )}
             {newOrders.length === 0 && (
               <div className="py-12 border-2 border-dashed border-border dark:border-[#283a2d] rounded-2xl text-center text-xs text-sage">
                 No new pending tickets.
@@ -255,7 +284,9 @@ export default function KitchenDisplayPage() {
           </div>
 
           <div className="space-y-3">
-            {acceptedOrders.map((o) => renderOrderCard(o, "PREPARING", "Start Preparing"))}
+            {acceptedOrders.map((o) =>
+              renderOrderCard(o, "PREPARING", "Start Preparing"),
+            )}
             {acceptedOrders.length === 0 && (
               <div className="py-12 border-2 border-dashed border-border dark:border-[#283a2d] rounded-2xl text-center text-xs text-sage">
                 Queue is clear.
@@ -279,7 +310,9 @@ export default function KitchenDisplayPage() {
           </div>
 
           <div className="space-y-3">
-            {preparingOrders.map((o) => renderOrderCard(o, "READY", "Mark Ready"))}
+            {preparingOrders.map((o) =>
+              renderOrderCard(o, "READY", "Mark Ready"),
+            )}
             {preparingOrders.length === 0 && (
               <div className="py-12 border-2 border-dashed border-border dark:border-[#283a2d] rounded-2xl text-center text-xs text-sage">
                 No orders currently in prep.
@@ -303,7 +336,9 @@ export default function KitchenDisplayPage() {
           </div>
 
           <div className="space-y-3">
-            {readyOrders.map((o) => renderOrderCard(o, "COMPLETED", "Complete Hand-off"))}
+            {readyOrders.map((o) =>
+              renderOrderCard(o, "COMPLETED", "Complete Hand-off"),
+            )}
             {readyOrders.length === 0 && (
               <div className="py-12 border-2 border-dashed border-border dark:border-[#283a2d] rounded-2xl text-center text-xs text-sage">
                 No items waiting for hand-off.

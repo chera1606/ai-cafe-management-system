@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   Bell,
   BellOff,
@@ -12,10 +11,11 @@ import {
   Minimize2,
   RefreshCw,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { type KdsStation, type KdsWorkloadSummary } from "@/lib/kds-api";
-import { kdsAudio } from "./kds-audio-chime";
+import type { KdsStation, KdsWorkloadSummary } from "@/lib/kds-api";
 import { cn } from "@/lib/utils";
+import { kdsAudio } from "./kds-audio-chime";
 
 interface KdsHeaderProps {
   station: KdsStation;
@@ -151,7 +151,10 @@ export function KdsHeader({
               <span className="font-bold">{metrics.readyCount}</span>
             </div>
 
-            <div className="px-2.5 py-1 rounded-md bg-muted/70 border flex items-center gap-1.5" title="Average order prep time">
+            <div
+              className="px-2.5 py-1 rounded-md bg-muted/70 border flex items-center gap-1.5"
+              title="Average order prep time"
+            >
               <span className="text-muted-foreground font-sans">Avg:</span>
               <span className="font-bold text-foreground">
                 {metrics.averagePrepTimeMinutes}m

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Banknote,
   Building2,
@@ -11,6 +10,7 @@ import {
   Smartphone,
   X,
 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { PaymentMethod } from "@/lib/payments-api";
 import { cn } from "@/lib/utils";
@@ -27,7 +27,11 @@ interface PosTenderModalProps {
   isSubmitting: boolean;
 }
 
-const TENDER_METHODS: { id: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+const TENDER_METHODS: {
+  id: PaymentMethod;
+  label: string;
+  icon: typeof Banknote;
+}[] = [
   { id: "CASH", label: "Cash Tender", icon: Banknote },
   { id: "TELEBIRR", label: "Telebirr", icon: Smartphone },
   { id: "CBE_BIRR", label: "CBE Birr", icon: PhoneCall },
@@ -43,14 +47,20 @@ export function PosTenderModal({
   isSubmitting,
 }: PosTenderModalProps) {
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>("CASH");
-  const [tenderedStr, setTenderedStr] = useState<string>(totalAmount.toFixed(2));
+  const [tenderedStr, setTenderedStr] = useState<string>(
+    totalAmount.toFixed(2),
+  );
   const [providerRef, setProviderRef] = useState<string>("");
 
   if (!isOpen) return null;
 
   const tenderedAmount = parseFloat(tenderedStr) || 0;
-  const changeDue = Math.max(0, Number((tenderedAmount - totalAmount).toFixed(2)));
-  const isSufficient = selectedMethod !== "CASH" || tenderedAmount >= totalAmount;
+  const changeDue = Math.max(
+    0,
+    Number((tenderedAmount - totalAmount).toFixed(2)),
+  );
+  const isSufficient =
+    selectedMethod !== "CASH" || tenderedAmount >= totalAmount;
 
   const handleQuickCash = (amount: number) => {
     setTenderedStr(amount.toFixed(2));
