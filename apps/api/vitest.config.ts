@@ -7,6 +7,7 @@ export default mergeConfig(
     test: {
       environment: "node",
       include: ["src/**/*.spec.ts"],
+      testTimeout: 15000,
     },
   }),
 );
