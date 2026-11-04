@@ -1175,18 +1175,27 @@ export class OrdersService {
       const pB = statusPriority[b.status] || 99;
       if (pA !== pB) return pA - pB;
       if (a.status !== "COMPLETED") {
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        return (
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        );
       }
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
     // Calculate system-wide workload metrics (FR-KDS-007)
     const pendingCount = allOrders.filter((o) => o.status === "PENDING").length;
-    const confirmedCount = allOrders.filter((o) => o.status === "CONFIRMED").length;
-    const preparingCount = allOrders.filter((o) => o.status === "PREPARING").length;
+    const confirmedCount = allOrders.filter(
+      (o) => o.status === "CONFIRMED",
+    ).length;
+    const preparingCount = allOrders.filter(
+      (o) => o.status === "PREPARING",
+    ).length;
     const readyCount = allOrders.filter((o) => o.status === "READY").length;
-    const activeCount = pendingCount + confirmedCount + preparingCount + readyCount;
-    const completedTodayCount = allOrders.filter((o) => o.status === "COMPLETED").length;
+    const activeCount =
+      pendingCount + confirmedCount + preparingCount + readyCount;
+    const completedTodayCount = allOrders.filter(
+      (o) => o.status === "COMPLETED",
+    ).length;
 
     const finishedOrders = allOrders.filter(
       (o) => (o.status === "COMPLETED" || o.status === "READY") && o.createdAt,
@@ -1233,4 +1242,3 @@ export class OrdersService {
     };
   }
 }
-

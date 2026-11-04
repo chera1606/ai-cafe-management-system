@@ -134,7 +134,8 @@ export class CreateOrderDto {
   specialInstruction?: string;
 
   @ApiPropertyOptional({
-    description: "Order-level notes or preparation instructions (alias for specialInstruction)",
+    description:
+      "Order-level notes or preparation instructions (alias for specialInstruction)",
     example: "Rush order if possible",
   })
   @IsString()

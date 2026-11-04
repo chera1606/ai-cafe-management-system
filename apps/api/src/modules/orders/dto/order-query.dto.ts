@@ -89,4 +89,3 @@ export class KdsQueueQueryDto {
   @IsOptional()
   station?: KdsStation = "ALL";
 }
-
