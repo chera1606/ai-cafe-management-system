@@ -1,19 +1,21 @@
 "use client";
 
+import type { ColumnDef } from "@tanstack/react-table";
+import { Code, Eye, FileText, Lock, Shield, Terminal } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import { SideDrawer } from "@/components/ui/side-drawer";
 import { formatDateTime } from "@/lib/formatters";
 import { dashboardService } from "@/services/dashboard-service";
-import { type AuditRecord } from "@/services/mock-data";
-import { type ColumnDef } from "@tanstack/react-table";
-import { Code, Eye, FileText, Lock, Shield, Terminal } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import type { AuditRecord } from "@/services/mock-data";
 
 export default function AuditLogPage() {
   const [logs, setLogs] = useState<AuditRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedRecord, setSelectedRecord] = useState<AuditRecord | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<AuditRecord | null>(
+    null,
+  );
 
   useEffect(() => {
     async function loadLogs() {
@@ -99,7 +101,7 @@ export default function AuditLogPage() {
         ),
       },
     ],
-    []
+    [],
   );
 
   return (
@@ -115,7 +117,8 @@ export default function AuditLogPage() {
             </span>
           </div>
           <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            SRS Section 14: Comprehensive, tamper-evident audit ledger tracking all financial and operational adjustments.
+            SRS Section 14: Comprehensive, tamper-evident audit ledger tracking
+            all financial and operational adjustments.
           </p>
         </div>
       </div>
@@ -140,8 +143,16 @@ export default function AuditLogPage() {
         {selectedRecord && (
           <div className="space-y-4 text-xs font-mono">
             <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-[#141f18] border border-border dark:border-[#283a2d] space-y-1">
-              <div>Actor: <span className="font-bold text-forest dark:text-white">{selectedRecord.actor}</span> ({selectedRecord.role})</div>
-              <div>Entity: {selectedRecord.entityType} ({selectedRecord.entityId})</div>
+              <div>
+                Actor:{" "}
+                <span className="font-bold text-forest dark:text-white">
+                  {selectedRecord.actor}
+                </span>{" "}
+                ({selectedRecord.role})
+              </div>
+              <div>
+                Entity: {selectedRecord.entityType} ({selectedRecord.entityId})
+              </div>
             </div>
 
             {selectedRecord.diff ? (
@@ -169,7 +180,9 @@ export default function AuditLogPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-sage italic font-sans">No state mutations recorded for this event.</p>
+              <p className="text-sage italic font-sans">
+                No state mutations recorded for this event.
+              </p>
             )}
           </div>
         )}

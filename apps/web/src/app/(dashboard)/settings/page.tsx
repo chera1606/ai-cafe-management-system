@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
   Bell,
   Check,
@@ -18,10 +17,13 @@ import {
 } from "lucide-react";
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function SettingsPage() {
   const [cafeName, setCafeName] = useState("Sable Cafe Addis");
-  const [address, setAddress] = useState("Bole Sub-City, Next to Edna Mall, Addis Ababa");
+  const [address, setAddress] = useState(
+    "Bole Sub-City, Next to Edna Mall, Addis Ababa",
+  );
   const [phone, setPhone] = useState("+251 91 123 4567");
   const [vatTin, setVatTin] = useState("0098412851");
   const [openTime, setOpenTime] = useState("07:00");
@@ -49,7 +51,8 @@ export default function SettingsPage() {
           Cafe Configuration & Operational Settings
         </h1>
         <p className="text-xs text-sage dark:text-stone-400 mt-1">
-          Store identity, business hours, payment gateway toggles, and staff notification alerts.
+          Store identity, business hours, payment gateway toggles, and staff
+          notification alerts.
         </p>
       </div>
 
@@ -64,7 +67,9 @@ export default function SettingsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Cafe Name</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Cafe Name
+            </label>
             <input
               type="text"
               value={cafeName}
@@ -74,7 +79,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Official VAT TIN #</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Official VAT TIN #
+            </label>
             <input
               type="text"
               value={vatTin}
@@ -84,7 +91,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Contact Phone</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Contact Phone
+            </label>
             <input
               type="text"
               value={phone}
@@ -94,7 +103,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Physical Address</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Physical Address
+            </label>
             <input
               type="text"
               value={address}
@@ -116,7 +127,9 @@ export default function SettingsPage() {
 
         <div className="grid grid-cols-2 gap-4 text-xs">
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Morning Opening</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Morning Opening
+            </label>
             <input
               type="time"
               value={openTime}
@@ -126,7 +139,9 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-stone-200 mb-1">Night Closing</label>
+            <label className="block font-bold text-forest dark:text-stone-200 mb-1">
+              Night Closing
+            </label>
             <input
               type="time"
               value={closeTime}
@@ -149,8 +164,12 @@ export default function SettingsPage() {
         <div className="divide-y divide-border/60 dark:divide-[#283a2d] text-xs">
           <div className="py-3 flex items-center justify-between">
             <div>
-              <p className="font-bold text-forest dark:text-white">Telebirr Merchant QR</p>
-              <p className="text-sage">Mobile digital wallet payments across Ethiopia</p>
+              <p className="font-bold text-forest dark:text-white">
+                Telebirr Merchant QR
+              </p>
+              <p className="text-sage">
+                Mobile digital wallet payments across Ethiopia
+              </p>
             </div>
             <input
               type="checkbox"
@@ -162,8 +181,12 @@ export default function SettingsPage() {
 
           <div className="py-3 flex items-center justify-between">
             <div>
-              <p className="font-bold text-forest dark:text-white">Commercial Bank of Ethiopia (CBE Birr)</p>
-              <p className="text-sage">National CBE instant merchant settlement</p>
+              <p className="font-bold text-forest dark:text-white">
+                Commercial Bank of Ethiopia (CBE Birr)
+              </p>
+              <p className="text-sage">
+                National CBE instant merchant settlement
+              </p>
             </div>
             <input
               type="checkbox"
@@ -175,8 +198,12 @@ export default function SettingsPage() {
 
           <div className="py-3 flex items-center justify-between">
             <div>
-              <p className="font-bold text-forest dark:text-white">Physical Cash</p>
-              <p className="text-sage">Cash register drawer transactions with change calculator</p>
+              <p className="font-bold text-forest dark:text-white">
+                Physical Cash
+              </p>
+              <p className="text-sage">
+                Cash register drawer transactions with change calculator
+              </p>
             </div>
             <input
               type="checkbox"
@@ -188,8 +215,12 @@ export default function SettingsPage() {
 
           <div className="py-3 flex items-center justify-between">
             <div>
-              <p className="font-bold text-forest dark:text-white">Customer Credit Accounts</p>
-              <p className="text-sage">Net-15 / Net-30 approved corporate accounts</p>
+              <p className="font-bold text-forest dark:text-white">
+                Customer Credit Accounts
+              </p>
+              <p className="text-sage">
+                Net-15 / Net-30 approved corporate accounts
+              </p>
             </div>
             <input
               type="checkbox"
@@ -212,8 +243,13 @@ export default function SettingsPage() {
 
         <div className="flex items-center justify-between text-xs">
           <div>
-            <p className="font-bold text-forest dark:text-white">Forest Dark Mode</p>
-            <p className="text-sage">Soft organic dark tones tuned for low-glare kitchen and evening POS work</p>
+            <p className="font-bold text-forest dark:text-white">
+              Forest Dark Mode
+            </p>
+            <p className="text-sage">
+              Soft organic dark tones tuned for low-glare kitchen and evening
+              POS work
+            </p>
           </div>
           <ThemeToggle />
         </div>

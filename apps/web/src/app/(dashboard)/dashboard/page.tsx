@@ -1,35 +1,24 @@
 "use client";
 
-import { ChartCard } from "@/components/ui/chart-card";
-import { KpiCard } from "@/components/ui/kpi-card";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { formatETB, formatElapsedMinutes, formatNumber } from "@/lib/formatters";
-import { dashboardService, type DashboardMetrics } from "@/services/dashboard-service";
-import { type Order } from "@/services/mock-data";
 import {
-  AlertTriangle,
   ArrowRight,
-  CheckCircle2,
   Clock,
   Coffee,
   CreditCard,
   Flame,
   Package,
   Plus,
-  RefreshCw,
   ShoppingBag,
   Sparkles,
   Star,
   TrendingUp,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
+  CartesianGrid,
   Cell,
   Pie,
   PieChart,
@@ -38,11 +27,30 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartCard } from "@/components/ui/chart-card";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatElapsedMinutes, formatETB } from "@/lib/formatters";
+import {
+  type DashboardMetrics,
+  dashboardService,
+} from "@/services/dashboard-service";
+import type { Order } from "@/services/mock-data";
+
+const FULFILLMENT_COLORS: Record<string, string> = {
+  "Dine-in": "#48A853",
+  "Dine In": "#48A853",
+  Takeaway: "#FF8A3D",
+  Pickup: "#FF8A3D",
+  Delivery: "#2563EB",
+};
 
 export default function DashboardOverviewPage() {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [liveOrders, setLiveOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [salesPeriod, setSalesPeriod] = useState("Hourly");
+  const [activeDonutIndex, setActiveDonutIndex] = useState<number | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -54,7 +62,13 @@ export default function DashboardOverviewPage() {
         setMetrics(m);
         // Take 6 most recent active/pending orders
         setLiveOrders(
-          ords.filter((o) => ["PENDING", "CONFIRMED", "PREPARING", "READY"].includes(o.orderStatus)).slice(0, 6)
+          ords
+            .filter((o) =>
+              ["PENDING", "CONFIRMED", "PREPARING", "READY"].includes(
+                o.orderStatus,
+              ),
+            )
+            .slice(0, 6),
         );
       } catch (e) {
         console.error(e);
@@ -66,90 +80,153 @@ export default function DashboardOverviewPage() {
   }, []);
 
   if (isLoading || !metrics) {
+    const kpiSkeletons = [
+      "sales",
+      "orders",
+      "aov",
+      "kitchen",
+      "credit",
+      "stock",
+    ];
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-10 w-48 bg-stone-200 dark:bg-stone-800 rounded-xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-32 bg-stone-200 dark:bg-stone-800 rounded-2xl" />
+        <div className="h-12 w-64 bg-surface-muted rounded-xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          {kpiSkeletons.map((kpiKey) => (
+            <div
+              key={`skel-kpi-${kpiKey}`}
+              className="h-32 bg-surface-muted rounded-[14px]"
+            />
           ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-8 h-80 bg-surface-muted rounded-[14px]" />
+          <div className="lg:col-span-4 h-80 bg-surface-muted rounded-[14px]" />
         </div>
       </div>
     );
   }
+
+  // Shared Y-axis formatter: ETB 2.5K, 5K, 7.5K, 10K without clipped labels
+  const formatYAxis = (v: number) => {
+    if (v >= 1000) {
+      const k = v / 1000;
+      return `ETB ${k % 1 === 0 ? k : k.toFixed(1)}K`;
+    }
+    return `ETB ${v}`;
+  };
+
+  // Custom Area Chart Tooltip
+  const CustomSalesTooltip = ({
+    active,
+    payload,
+    label,
+  }: {
+    active?: boolean;
+    payload?: Array<{ payload: { sales: number; orders?: number } }>;
+    label?: string;
+  }) => {
+    if (active && payload && payload.length && payload[0]) {
+      const point = payload[0].payload;
+      return (
+        <div className="rounded-xl bg-surface border border-border p-3 shadow-card text-xs">
+          <p className="font-semibold text-foreground">{label}</p>
+          <p className="text-primary-text font-bold text-sm mt-1 tabular-nums">
+            ETB {new Intl.NumberFormat("en-US").format(point.sales)}
+          </p>
+          {point.orders !== undefined && (
+            <p className="text-foreground-muted text-[11px] mt-0.5">
+              {point.orders} orders processed
+            </p>
+          )}
+        </div>
+      );
+    }
+    return null;
+  };
+
+  // Total fulfillment count for center of donut
+  const totalFulfillmentOrders = metrics.ordersByFulfillment.reduce(
+    (sum, f) => sum + f.count,
+    0,
+  );
 
   return (
     <div className="space-y-8">
       {/* Page Title & Quick Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black font-display text-forest dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-[28px] font-semibold font-display text-foreground tracking-tight leading-snug">
             Executive Overview
           </h1>
-          <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            Real-time financial velocity, live operational feeds, and inventory signals.
+          <p className="text-xs sm:text-sm text-foreground-muted mt-0.5">
+            Real-time financial velocity, live operational feeds, and inventory
+            signals.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           <Link
             href="/kitchen"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border dark:border-[#283a2d] bg-white dark:bg-[#1b2820] text-xs font-bold text-forest dark:text-stone-200 hover:bg-stone-50 transition-colors shadow-2xs"
+            className="flex items-center gap-1.5 px-3.5 h-10 rounded-xl border border-border bg-surface text-xs font-semibold text-foreground hover:bg-surface-muted transition-colors shadow-2xs"
           >
-            <Flame className="w-3.5 h-3.5 text-amber" />
+            <Flame className="w-4 h-4 text-accent" />
             <span>Kitchen KDS</span>
           </Link>
           <Link
             href="/pos"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-forest dark:bg-meadow text-white dark:text-forest text-xs font-bold hover:bg-forest-2 transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 h-10 rounded-xl bg-primary-pressed hover:brightness-105 active:scale-[0.98] text-white text-xs font-bold transition-all shadow-xs"
           >
-            <Plus className="w-3.5 h-3.5 text-meadow dark:text-forest" />
-            <span>New POS Order</span>
+            <Plus className="w-4 h-4 text-white" />
+            <span>+ New POS Order</span>
           </Link>
         </div>
       </div>
 
-      {/* 1. KPI Row (6 Cards with animated count-up and sparklines) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      {/* 1. KPI Row (All 6 equal height cards, single-line ETB prefix, tabular-nums) */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 auto-rows-fr">
         <KpiCard
           title="Today's Sales"
           value={metrics.todaySales}
           formatAs="currency"
           delta={metrics.todaySalesDelta}
           sparklineData={metrics.salesSparkline}
-          icon={<TrendingUp className="w-4 h-4 text-meadow" />}
+          icon={<TrendingUp className="w-4 h-4 text-primary" />}
         />
         <KpiCard
           title="Orders Today"
           value={metrics.todayOrdersCount}
           delta={metrics.todayOrdersDelta}
-          icon={<ShoppingBag className="w-4 h-4 text-blue-500" />}
+          icon={<ShoppingBag className="w-4 h-4 text-info-text" />}
         />
         <KpiCard
           title="Avg Order Value"
           value={metrics.averageOrderValue}
           formatAs="currency"
           delta={metrics.aovDelta}
-          icon={<Coffee className="w-4 h-4 text-amber" />}
+          icon={<Coffee className="w-4 h-4 text-accent" />}
         />
         <KpiCard
           title="Active in Kitchen"
           value={metrics.activeKitchenOrders}
-          subtitle="Tickets in prep / waiting"
-          icon={<Flame className="w-4 h-4 text-amber-alt" />}
+          subtitle="Tickets in prep"
+          href="/kitchen"
+          icon={<Flame className="w-4 h-4 text-warning" />}
         />
         <KpiCard
           title="Customer Credit"
           value={metrics.outstandingCreditTotal}
           formatAs="currency"
           subtitle="Awaiting reconciliation"
-          icon={<CreditCard className="w-4 h-4 text-rose-500" />}
+          href="/credit"
+          icon={<CreditCard className="w-4 h-4 text-danger-text" />}
         />
         <KpiCard
           title="Low Stock Items"
           value={metrics.lowStockItemsCount}
           subtitle="Below safety threshold"
-          icon={<Package className="w-4 h-4 text-amber-600" />}
+          href="/inventory"
+          icon={<Package className="w-4 h-4 text-warning-text" />}
         />
       </div>
 
@@ -161,51 +238,77 @@ export default function DashboardOverviewPage() {
             title="Hourly Sales Velocity (Today)"
             subtitle="Gross revenue (ETB) and order volume cadence across operating hours"
             periods={["Hourly", "Daily", "Weekly"]}
-            activePeriod="Hourly"
+            activePeriod={salesPeriod}
+            onPeriodChange={setSalesPeriod}
           >
             <div className="h-72 w-full pt-4">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={metrics.hourlySalesVelocity}
-                  margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  margin={{ top: 12, right: 16, left: 16, bottom: 0 }}
                 >
                   <defs>
-                    <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#48a853" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#48a853" stopOpacity={0.0} />
+                    <linearGradient
+                      id="salesGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="5%"
+                        stopColor="#48A853"
+                        stopOpacity={0.18}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="#48A853"
+                        stopOpacity={0.0}
+                      />
                     </linearGradient>
                   </defs>
+                  <CartesianGrid
+                    stroke="var(--border)"
+                    strokeDasharray="3 3"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="hour"
-                    stroke="#718079"
-                    fontSize={11}
+                    stroke="var(--foreground-muted)"
+                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
+                    dy={6}
                   />
                   <YAxis
-                    stroke="#718079"
-                    fontSize={11}
+                    stroke="var(--foreground-muted)"
+                    fontSize={12}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => `ETB ${v / 1000}k`}
+                    tickFormatter={formatYAxis}
+                    width={72}
                   />
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#1b2820",
-                      borderColor: "#283a2d",
-                      borderRadius: "12px",
-                      color: "#fff",
-                      fontSize: "12px",
+                    content={<CustomSalesTooltip />}
+                    cursor={{
+                      stroke: "var(--foreground-muted)",
+                      strokeWidth: 1,
+                      strokeDasharray: "4 4",
                     }}
-                    formatter={(val: any) => [`ETB ${new Intl.NumberFormat("en-US").format(val)}`, "Revenue"]}
                   />
                   <Area
                     type="monotone"
                     dataKey="sales"
-                    stroke="#48a853"
+                    stroke="#48A853"
                     strokeWidth={2.5}
                     fillOpacity={1}
-                    fill="url(#salesGrad)"
+                    fill="url(#salesGradient)"
+                    activeDot={{
+                      r: 5,
+                      fill: "#48A853",
+                      stroke: "var(--surface)",
+                      strokeWidth: 2,
+                    }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -220,7 +323,7 @@ export default function DashboardOverviewPage() {
             subtitle="Channel share across active volume"
             periods={[]}
           >
-            <div className="h-52 w-full flex items-center justify-center">
+            <div className="relative h-56 w-full flex items-center justify-center">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -229,44 +332,102 @@ export default function DashboardOverviewPage() {
                     nameKey="channel"
                     cx="50%"
                     cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={4}
+                    innerRadius="68%"
+                    outerRadius="88%"
+                    paddingAngle={3}
+                    onMouseEnter={(_, index) => setActiveDonutIndex(index)}
+                    onMouseLeave={() => setActiveDonutIndex(null)}
                   >
-                    <Cell fill="#48a853" />
-                    <Cell fill="#ff8a3d" />
-                    <Cell fill="#3b82f6" />
+                    {metrics.ordersByFulfillment.map((entry, index) => {
+                      const color =
+                        FULFILLMENT_COLORS[entry.channel] ||
+                        (index === 0
+                          ? "#48A853"
+                          : index === 1
+                            ? "#FF8A3D"
+                            : "#2563EB");
+                      return (
+                        <Cell
+                          key={`cell-${entry.channel}`}
+                          fill={color}
+                          opacity={
+                            activeDonutIndex === null ||
+                            activeDonutIndex === index
+                              ? 1
+                              : 0.6
+                          }
+                          className="transition-opacity duration-150 cursor-pointer"
+                        />
+                      );
+                    })}
                   </Pie>
                   <Tooltip
-                    contentStyle={{
-                      backgroundColor: "#1b2820",
-                      borderColor: "#283a2d",
-                      borderRadius: "12px",
-                      color: "#fff",
-                      fontSize: "12px",
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length && payload[0]) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="rounded-xl bg-surface border border-border p-2.5 shadow-card text-xs">
+                            <span className="font-semibold text-foreground">
+                              {data.channel}:{" "}
+                            </span>
+                            <span className="font-bold text-foreground tabular-nums">
+                              {data.count} ({data.percentage}%)
+                            </span>
+                          </div>
+                        );
+                      }
+                      return null;
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
+
+              {/* Total Orders in center of donut ring */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span className="text-xl font-bold font-display text-foreground tabular-nums leading-none">
+                  {totalFulfillmentOrders}
+                </span>
+                <span className="text-[10px] font-medium text-foreground-muted uppercase tracking-wider mt-0.5">
+                  Orders Total
+                </span>
+              </div>
             </div>
 
-            <div className="mt-2 space-y-2 text-xs">
-              {metrics.ordersByFulfillment.map((f, i) => (
-                <div key={f.channel} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full"
-                      style={{
-                        backgroundColor: i === 0 ? "#48a853" : i === 1 ? "#ff8a3d" : "#3b82f6",
-                      }}
-                    />
-                    <span className="text-forest dark:text-stone-300 font-medium">{f.channel}</span>
-                  </div>
-                  <span className="font-bold text-forest dark:text-white tabular-nums">
-                    {f.count} ({f.percentage}%)
-                  </span>
-                </div>
-              ))}
+            {/* Legend below donut with color dots, labels, counts, and tabular percentages */}
+            <div className="mt-3 space-y-2 text-xs border-t border-border/60 pt-3">
+              {metrics.ordersByFulfillment.map((f, i) => {
+                const color =
+                  FULFILLMENT_COLORS[f.channel] ||
+                  (i === 0 ? "#48A853" : i === 1 ? "#FF8A3D" : "#2563EB");
+                const isHovered = activeDonutIndex === i;
+
+                return (
+                  <button
+                    key={f.channel}
+                    type="button"
+                    onMouseEnter={() => setActiveDonutIndex(i)}
+                    onMouseLeave={() => setActiveDonutIndex(null)}
+                    onFocus={() => setActiveDonutIndex(i)}
+                    onBlur={() => setActiveDonutIndex(null)}
+                    className={`w-full flex items-center justify-between p-1 rounded-lg transition-colors cursor-pointer text-left border-0 bg-transparent ${
+                      isHovered ? "bg-surface-muted" : ""
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ backgroundColor: color }}
+                      />
+                      <span className="text-foreground font-medium">
+                        {f.channel}
+                      </span>
+                    </div>
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {f.count} ({f.percentage}%)
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </ChartCard>
         </div>
@@ -275,76 +436,79 @@ export default function DashboardOverviewPage() {
       {/* 3. Live Order Stream & Operational Radars */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Live Orders Feed (SLA Elapsed Timers) - 8 Cols */}
-        <div className="lg:col-span-8 bg-white dark:bg-[#1b2820] border border-border dark:border-[#283a2d] rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between pb-3 border-b border-border/80 dark:border-[#283a2d]">
+        <div className="lg:col-span-8 rounded-[14px] bg-surface border border-border p-5 sm:p-6 shadow-card">
+          <div className="flex items-center justify-between pb-3.5 border-b border-border">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold font-display text-forest dark:text-white">
+                <h3 className="text-sm font-bold font-display text-foreground">
                   Live Orders Stream
                 </h3>
-                <span className="w-2 h-2 rounded-full bg-meadow animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
               </div>
-              <p className="text-xs text-sage dark:text-stone-400 mt-0.5">
-                Active tickets with SLA elapsed timers and quick expediter updates
+              <p className="text-xs text-foreground-muted mt-0.5">
+                Active tickets with SLA elapsed timers and quick expediter
+                updates
               </p>
             </div>
 
             <Link
               href="/orders"
-              className="text-xs font-bold text-meadow-dark dark:text-emerald-400 hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-primary-text hover:underline flex items-center gap-1"
             >
               <span>View all orders</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="divide-y divide-border/50 dark:divide-[#283a2d]">
+          <div className="divide-y divide-border">
             {liveOrders.map((ord) => {
               const elapsed = formatElapsedMinutes(ord.createdAt);
-              // SLA Escalation: > 10m amber, > 20m red
               const isOverdue = elapsed.minutes > 20;
               const isWarning = elapsed.minutes > 10 && !isOverdue;
 
               return (
                 <div
                   key={ord.id}
-                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-stone-50/50 dark:hover:bg-[#141f18] transition-colors rounded-xl px-2 -mx-2"
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-muted transition-colors rounded-xl px-2.5 -mx-2.5"
                 >
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 text-forest dark:text-stone-200 flex flex-col items-center justify-center shrink-0 border border-border dark:border-[#283a2d]">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-surface-muted text-foreground flex flex-col items-center justify-center shrink-0 border border-border">
                       <span className="text-[10px] font-bold">
-                        {ord.tableNumber || (ord.fulfillmentType === "PICKUP" ? "P/U" : "DEL")}
+                        {ord.tableNumber ||
+                          (ord.fulfillmentType === "PICKUP" ? "P/U" : "DEL")}
                       </span>
-                      <span className="text-[8px] text-sage">
+                      <span className="text-[8px] text-foreground-muted">
                         {ord.fulfillmentType.toLowerCase()}
                       </span>
                     </div>
 
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-xs text-forest dark:text-white">
+                        <span className="font-mono font-bold text-xs text-foreground">
                           {ord.orderNumber}
                         </span>
                         <StatusBadge status={ord.orderStatus} size="sm" />
                       </div>
-                      <p className="text-xs text-forest dark:text-stone-300 font-medium mt-0.5">
-                        {ord.lineItems.map((li) => `${li.quantity}x ${li.name}`).join(", ")}
+                      <p className="text-xs text-foreground font-medium mt-0.5 truncate">
+                        {ord.lineItems
+                          .map((li) => `${li.quantity}x ${li.name}`)
+                          .join(", ")}
                       </p>
-                      <span className="text-[11px] text-sage dark:text-stone-400">
+                      <span className="text-[11px] text-foreground-muted block mt-0.5">
                         Patron: {ord.customerName}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                    {/* Live SLA Timer */}
+                    {/* Live SLA Timer with semantic tinted pill */}
                     <div
-                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold ${
                         isOverdue
-                          ? "bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
+                          ? "bg-danger-tint text-danger-text"
                           : isWarning
-                          ? "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"
-                          : "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300"
+                            ? "bg-warning-tint text-warning-text"
+                            : "bg-surface-muted text-foreground-muted"
                       }`}
                     >
                       <Clock className="w-3.5 h-3.5" />
@@ -352,10 +516,12 @@ export default function DashboardOverviewPage() {
                     </div>
 
                     <div className="text-right">
-                      <div className="font-bold text-xs text-forest dark:text-white tabular-nums">
+                      <div className="font-bold text-xs text-foreground tabular-nums">
                         {formatETB(ord.total)}
                       </div>
-                      <span className="text-[10px] text-sage">{ord.paymentMethod}</span>
+                      <span className="text-[10px] text-foreground-muted">
+                        {ord.paymentMethod}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -364,28 +530,28 @@ export default function DashboardOverviewPage() {
           </div>
         </div>
 
-        {/* Top-Selling Items & Payment Mix - 4 Cols */}
+        {/* Top-Selling Items & AI Signals - 4 Cols */}
         <div className="lg:col-span-4 space-y-6">
           {/* Top Selling Items */}
-          <div className="bg-white dark:bg-[#1b2820] border border-border dark:border-[#283a2d] rounded-2xl p-5 shadow-xs">
-            <h3 className="text-sm font-bold font-display text-forest dark:text-white mb-3">
+          <div className="rounded-[14px] bg-surface border border-border p-5 shadow-card">
+            <h3 className="text-sm font-bold font-display text-foreground mb-3">
               Top Selling Items
             </h3>
             <div className="space-y-3">
               {metrics.topSellingItems.map((item, idx) => (
                 <div key={item.name} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-forest dark:text-stone-200 truncate">
+                    <span className="font-medium text-foreground truncate max-w-[180px]">
                       {idx + 1}. {item.name}
                     </span>
-                    <span className="font-bold tabular-nums text-forest dark:text-white">
+                    <span className="font-bold tabular-nums text-foreground">
                       {formatETB(item.revenue)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-sage">
+                  <div className="flex items-center justify-between text-[11px] text-foreground-muted">
                     <span>{item.quantity} orders</span>
-                    <span className="flex items-center gap-1 text-amber font-semibold">
-                      <Star className="w-3 h-3 fill-amber" />
+                    <span className="flex items-center gap-1 text-accent font-semibold">
+                      <Star className="w-3 h-3 fill-accent" />
                       {item.rating}
                     </span>
                   </div>
@@ -394,23 +560,26 @@ export default function DashboardOverviewPage() {
             </div>
           </div>
 
-          {/* AI Insights Card (Placeholder per SRS 15.2 / 7.2) */}
-          <div className="bg-gradient-to-br from-[#1b2820] to-[#263228] text-white rounded-2xl p-5 border border-meadow/30 shadow-lg relative overflow-hidden">
-            <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
-              <Sparkles className="w-4 h-4" />
+          {/* AI Insights Card: Light-first calm look, no heavy green panels */}
+          <div className="rounded-[14px] bg-surface border border-primary/25 p-5 shadow-card relative overflow-hidden">
+            <div className="flex items-center gap-2 text-primary-text text-xs font-bold uppercase tracking-wider mb-2">
+              <Sparkles className="w-4 h-4 text-primary" />
               <span>AI Operational Signals</span>
             </div>
-            <p className="text-xs text-stone-300 leading-relaxed">
-              Predictive models evaluate historical sales velocity against weather, Ethiopian holidays, and supply stock.
+            <p className="text-xs text-foreground-muted leading-relaxed">
+              Predictive models evaluate historical sales velocity against
+              weather, Ethiopian holidays, and supply stock.
             </p>
-            <div className="mt-3.5 space-y-2">
-              <div className="p-2.5 rounded-xl bg-white/10 text-xs text-stone-200 border border-white/10">
-                <span className="font-bold text-amber-300 block">Sample Forecast:</span>
-                Pour-over bean consumption peaks +35% on Friday mornings. Suggested advance grinding order.
-              </div>
+            <div className="mt-3.5 p-3 rounded-xl bg-surface-muted border border-border text-xs text-foreground">
+              <span className="font-bold text-accent block mb-1">
+                Sample Forecast:
+              </span>
+              Pour-over bean consumption peaks +35% on Friday mornings.
+              Suggested advance grinding order.
             </div>
-            <p className="text-[10px] text-stone-400 mt-2.5 italic">
-              Note: AI recommendations are advisory and never modify authoritative ledgers (SRS 7.2).
+            <p className="text-[10px] text-foreground-muted mt-2.5 italic">
+              Note: AI recommendations are advisory and never modify
+              authoritative ledgers.
             </p>
           </div>
         </div>

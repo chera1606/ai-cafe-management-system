@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
+import { KeyboardShortcutsModal } from "../ui/keyboard-shortcuts-modal";
 import { CommandPalette } from "./command-palette";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
-import { KeyboardShortcutsModal } from "../ui/keyboard-shortcuts-modal";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -16,6 +17,20 @@ export function AppShell({ children }: AppShellProps) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("cafe_sidebar_collapsed");
+    if (saved !== null) {
+      setIsCollapsed(saved === "true");
+    }
+  }, []);
+
+  const toggleCollapsed = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    localStorage.setItem("cafe_sidebar_collapsed", String(next));
+  };
 
   // Global keybindings
   useEffect(() => {
@@ -25,7 +40,10 @@ export function AppShell({ children }: AppShellProps) {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Don't trigger shortcuts inside text inputs
       const target = e.target as HTMLElement;
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable) {
+      if (
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+        target.isContentEditable
+      ) {
         return;
       }
 
@@ -50,7 +68,7 @@ export function AppShell({ children }: AppShellProps) {
         return;
       }
 
-      // Two-key chord navigation (e.g. "g d", "g o", "g k", "g p", "g i")
+      // Two-key chord navigation
       keyBuffer += e.key.toLowerCase();
       if (bufferTimeout) clearTimeout(bufferTimeout);
       bufferTimeout = setTimeout(() => {
@@ -83,22 +101,29 @@ export function AppShell({ children }: AppShellProps) {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-cream dark:bg-[#121a14] text-forest dark:text-stone-100 flex transition-colors">
+    <div className="min-h-screen bg-background text-foreground flex transition-colors">
       {/* Sidebar */}
       <Sidebar
         isMobileOpen={mobileSidebarOpen}
         onMobileClose={() => setMobileSidebarOpen(false)}
+        isCollapsed={isCollapsed}
+        onToggleCollapse={toggleCollapsed}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 transition-all duration-200">
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
+          isCollapsed ? "lg:pl-[72px]" : "lg:pl-64"
+        }`}
+      >
         <Topbar
           onOpenCommandPalette={() => setCommandPaletteOpen(true)}
           onOpenShortcuts={() => setShortcutsModalOpen(true)}
           onToggleMobileSidebar={() => setMobileSidebarOpen((prev) => !prev)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {/* Max content width ~1440px centered on ultra-wide screens */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
