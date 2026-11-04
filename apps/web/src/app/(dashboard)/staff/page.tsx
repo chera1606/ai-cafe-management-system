@@ -1,14 +1,6 @@
 "use client";
 
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DataTable } from "@/components/ui/data-table";
-import { SideDrawer } from "@/components/ui/side-drawer";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { useAuth } from "@/context/auth-context";
-import { formatDate, formatETB } from "@/lib/formatters";
-import { dashboardService } from "@/services/dashboard-service";
-import { type StaffMember } from "@/services/mock-data";
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
   Check,
   CheckCircle2,
@@ -22,18 +14,31 @@ import {
   Users,
   UserX,
 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DataTable } from "@/components/ui/data-table";
+import { SideDrawer } from "@/components/ui/side-drawer";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useAuth } from "@/context/auth-context";
+import { formatDate, formatETB } from "@/lib/formatters";
+import { fetchRoleMatrix, inviteStaff as apiInviteStaff } from "@/lib/staff-api";
+import { dashboardService } from "@/services/dashboard-service";
+import type { StaffMember } from "@/services/mock-data";
 
 export default function StaffPage() {
   const { user } = useAuth();
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"DIRECTORY" | "MATRIX">("DIRECTORY");
+  const [activeTab, setActiveTab] = useState<"DIRECTORY" | "MATRIX">(
+    "DIRECTORY",
+  );
 
   // Suspend Dialog
   const [isSuspendModalOpen, setIsSuspendModalOpen] = useState(false);
-  const [memberToSuspend, setMemberToSuspend] = useState<StaffMember | null>(null);
+  const [memberToSuspend, setMemberToSuspend] = useState<StaffMember | null>(
+    null,
+  );
 
   // Invite Drawer
   const [isInviteDrawerOpen, setIsInviteDrawerOpen] = useState(false);
@@ -42,13 +47,17 @@ export default function StaffPage() {
   const [invitePhone, setInvitePhone] = useState("+251 91 ");
   const [inviteRole, setInviteRole] = useState<StaffMember["role"]>("BARISTA");
   const [inviteDepartment, setInviteDepartment] = useState("Beverage");
+  const [inviteSalary, setInviteSalary] = useState("18000");
+  const [isSubmittingInvite, setIsSubmittingInvite] = useState(false);
 
-  const userRoles = user?.roles?.map((r) => r.toUpperCase()) || ["ADMINISTRATOR"];
+  const userRoles = user?.roles?.map((r) => r.toUpperCase()) || [
+    "ADMINISTRATOR",
+  ];
   const canViewCompensation = userRoles.some((r) =>
-    ["OWNER", "MANAGER", "ADMINISTRATOR", "ADMIN"].includes(r)
+    ["OWNER", "MANAGER", "ADMINISTRATOR", "ADMIN"].includes(r),
   );
 
-  const fetchStaff = async () => {
+  const fetchStaff = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await dashboardService.getStaff();
@@ -58,17 +67,22 @@ export default function StaffPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchStaff();
-  }, []);
+  }, [fetchStaff]);
 
   const handleConfirmSuspend = async (reason?: string) => {
     if (!memberToSuspend || !reason) return;
     try {
-      const updated = await dashboardService.toggleStaffStatus(memberToSuspend.id, reason);
-      setStaffList((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+      const updated = await dashboardService.toggleStaffStatus(
+        memberToSuspend.id,
+        reason,
+      );
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === updated.id ? updated : s)),
+      );
       setIsSuspendModalOpen(false);
       setMemberToSuspend(null);
       toast.success(`Staff status changed for ${updated.name}`);
@@ -77,21 +91,35 @@ export default function StaffPage() {
     }
   };
 
-  const handleInviteStaff = () => {
-    const newMember: StaffMember = {
-      id: `st-${Date.now()}`,
-      name: inviteName,
-      email: inviteEmail,
-      phone: invitePhone,
-      role: inviteRole,
-      department: inviteDepartment,
-      status: "ACTIVE",
-      startDate: new Date().toISOString().split("T")[0]!,
-      monthlySalary: 18000,
-    };
-    setStaffList((prev) => [newMember, ...prev]);
-    setIsInviteDrawerOpen(false);
-    toast.success(`Invitation dispatched to ${inviteEmail}`);
+  const handleInviteStaff = async () => {
+    if (!inviteName.trim() || !inviteEmail.trim() || !invitePhone.trim()) {
+      toast.error("Please fill in all required fields (Name, Email, Phone)");
+      return;
+    }
+    setIsSubmittingInvite(true);
+    try {
+      const parsedSalary = Number.parseFloat(inviteSalary) || 18000;
+      const created = await dashboardService.inviteStaff({
+        name: inviteName.trim(),
+        email: inviteEmail.trim(),
+        phone: invitePhone.trim(),
+        role: inviteRole,
+        department: inviteDepartment,
+        monthlySalaryETB: parsedSalary,
+      });
+
+      setStaffList((prev) => [created, ...prev]);
+      setIsInviteDrawerOpen(false);
+      setInviteName("");
+      setInviteEmail("");
+      setInvitePhone("+251 91 ");
+      setInviteSalary("18000");
+      toast.success(`Invitation dispatched to ${created.email}`);
+    } catch (e: any) {
+      toast.error(e.message || "Failed to dispatch staff invitation");
+    } finally {
+      setIsSubmittingInvite(false);
+    }
   };
 
   const columns: ColumnDef<StaffMember, any>[] = useMemo(
@@ -121,14 +149,18 @@ export default function StaffPage() {
         accessorKey: "department",
         header: "Department",
         cell: ({ row }) => (
-          <span className="text-xs text-sage font-medium">{row.original.department}</span>
+          <span className="text-xs text-sage font-medium">
+            {row.original.department}
+          </span>
         ),
       },
       {
         accessorKey: "startDate",
         header: "Start Date",
         cell: ({ row }) => (
-          <span className="text-xs text-sage tabular-nums">{row.original.startDate}</span>
+          <span className="text-xs text-sage tabular-nums">
+            {row.original.startDate}
+          </span>
         ),
       },
       ...(canViewCompensation
@@ -138,7 +170,9 @@ export default function StaffPage() {
               header: "Base Salary",
               cell: ({ row }: any) => (
                 <span className="font-bold tabular-nums text-forest dark:text-white">
-                  {row.original.monthlySalary ? formatETB(row.original.monthlySalary) : "—"}
+                  {row.original.monthlySalary
+                    ? formatETB(row.original.monthlySalary)
+                    : "—"}
                 </span>
               ),
             },
@@ -147,7 +181,9 @@ export default function StaffPage() {
       {
         accessorKey: "status",
         header: "Status",
-        cell: ({ row }) => <StatusBadge status={row.original.status} size="sm" />,
+        cell: ({ row }) => (
+          <StatusBadge status={row.original.status} size="sm" />
+        ),
       },
       {
         id: "actions",
@@ -166,7 +202,7 @@ export default function StaffPage() {
         ),
       },
     ],
-    [canViewCompensation]
+    [canViewCompensation],
   );
 
   // Permission Matrix Schema
@@ -184,7 +220,14 @@ export default function StaffPage() {
   const roleMatrixData: Record<string, string[]> = {
     ADMINISTRATOR: permissionsList.map((p) => p.key),
     OWNER: permissionsList.map((p) => p.key),
-    MANAGER: ["orders:pos", "kitchen:kds", "menu:manage", "inventory:manage", "credit:manage", "reports:view"],
+    MANAGER: [
+      "orders:pos",
+      "kitchen:kds",
+      "menu:manage",
+      "inventory:manage",
+      "credit:manage",
+      "reports:view",
+    ],
     CASHIER: ["orders:pos", "kitchen:kds"],
     BARISTA: ["kitchen:kds"],
     KITCHEN_STAFF: ["kitchen:kds"],
@@ -199,7 +242,8 @@ export default function StaffPage() {
             Staff Directory & Role Authorization
           </h1>
           <p className="text-xs text-sage dark:text-stone-400 mt-1">
-            Role permission matrices, employee roster, and security suspension controls.
+            Role permission matrices, employee roster, and security suspension
+            controls.
           </p>
         </div>
 
@@ -250,7 +294,8 @@ export default function StaffPage() {
                 Role Permission Assignment Matrix
               </h2>
               <p className="text-xs text-sage mt-0.5">
-                Read-only reference (Pending dynamic IAM schema update per SRS Section 11).
+                Read-only reference (Pending dynamic IAM schema update per SRS
+                Section 11).
               </p>
             </div>
           </div>
@@ -259,9 +304,14 @@ export default function StaffPage() {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border dark:border-[#283a2d] bg-stone-50 dark:bg-[#141f18]">
-                  <th className="p-3 font-bold text-sage">Capability / Permission</th>
+                  <th className="p-3 font-bold text-sage">
+                    Capability / Permission
+                  </th>
                   {Object.keys(roleMatrixData).map((r) => (
-                    <th key={r} className="p-3 font-bold text-center text-forest dark:text-white">
+                    <th
+                      key={r}
+                      className="p-3 font-bold text-center text-forest dark:text-white"
+                    >
                       {r}
                     </th>
                   ))}
@@ -282,7 +332,9 @@ export default function StaffPage() {
                               ✓
                             </span>
                           ) : (
-                            <span className="text-stone-300 dark:text-stone-700 font-bold">—</span>
+                            <span className="text-stone-300 dark:text-stone-700 font-bold">
+                              —
+                            </span>
                           )}
                         </td>
                       );
@@ -330,16 +382,19 @@ export default function StaffPage() {
             <button
               type="button"
               onClick={handleInviteStaff}
-              className="px-4 py-2 text-xs font-bold bg-meadow text-white rounded-xl"
+              disabled={isSubmittingInvite}
+              className="px-4 py-2 text-xs font-bold bg-meadow hover:bg-meadow-alt text-white rounded-xl disabled:opacity-50 cursor-pointer"
             >
-              Send Staff Invite
+              {isSubmittingInvite ? "Inviting..." : "Send Staff Invite"}
             </button>
           </div>
         }
       >
         <div className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Full Legal Name</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Full Legal Name *
+            </label>
             <input
               type="text"
               value={inviteName}
@@ -350,7 +405,9 @@ export default function StaffPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-forest dark:text-white mb-1">Email Address</label>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Email Address *
+            </label>
             <input
               type="email"
               value={inviteEmail}
@@ -360,9 +417,24 @@ export default function StaffPage() {
             />
           </div>
 
+          <div>
+            <label className="block font-bold text-forest dark:text-white mb-1">
+              Phone Number *
+            </label>
+            <input
+              type="tel"
+              value={invitePhone}
+              onChange={(e) => setInvitePhone(e.target.value)}
+              placeholder="+251 91 123 4567"
+              className="w-full p-2.5 rounded-xl border border-border dark:border-[#283a2d]"
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Role</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Role
+              </label>
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value as any)}
@@ -377,7 +449,9 @@ export default function StaffPage() {
             </div>
 
             <div>
-              <label className="block font-bold text-forest dark:text-white mb-1">Department</label>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Department
+              </label>
               <select
                 value={inviteDepartment}
                 onChange={(e) => setInviteDepartment(e.target.value)}
@@ -391,6 +465,21 @@ export default function StaffPage() {
               </select>
             </div>
           </div>
+
+          {canViewCompensation && (
+            <div>
+              <label className="block font-bold text-forest dark:text-white mb-1">
+                Monthly Base Salary (ETB)
+              </label>
+              <input
+                type="number"
+                value={inviteSalary}
+                onChange={(e) => setInviteSalary(e.target.value)}
+                placeholder="18000"
+                className="w-full p-2.5 rounded-xl border border-border dark:border-[#283a2d]"
+              />
+            </div>
+          )}
         </div>
       </SideDrawer>
     </div>
