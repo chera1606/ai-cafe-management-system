@@ -281,7 +281,8 @@ async function seed() {
     }
 
     // Also seed admin@cafe.com (Password123!) for convenience
-    const cafeAdminHash = "$2b$10$y33ax.XCwi96WdvBv2uvL.x49OX2cCY2YOaG9N6mKlphQpdihev3e";
+    const cafeAdminHash =
+      "$2b$10$y33ax.XCwi96WdvBv2uvL.x49OX2cCY2YOaG9N6mKlphQpdihev3e";
     const existingCafeAdmin = await db
       .select()
       .from(users)
