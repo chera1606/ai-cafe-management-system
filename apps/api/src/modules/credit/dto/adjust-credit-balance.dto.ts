@@ -3,14 +3,16 @@ import { IsNotEmpty, IsNumber, IsString, MinLength } from "class-validator";
 
 export class AdjustCreditBalanceDto {
   @ApiProperty({
-    description: "Signed adjustment amount in ETB (+ to increase balance, - to write down balance)",
+    description:
+      "Signed adjustment amount in ETB (+ to increase balance, - to write down balance)",
     example: -250.0,
   })
   @IsNumber()
   amount!: number;
 
   @ApiProperty({
-    description: "Mandatory justification for financial audit trail (min 5 chars)",
+    description:
+      "Mandatory justification for financial audit trail (min 5 chars)",
     example: "Reconciliation correction for duplicate billing voucher #402",
   })
   @IsString()

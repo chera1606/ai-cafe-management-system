@@ -62,10 +62,7 @@ describe("CreditController", () => {
       decode: vi.fn().mockReturnValue({ sub: "user-test-id" }),
     };
 
-    controller = new CreditController(
-      mockCreditService,
-      mockJwtService as any,
-    );
+    controller = new CreditController(mockCreditService, mockJwtService as any);
   });
 
   it("should get credit accounts list", async () => {
@@ -83,13 +80,17 @@ describe("CreditController", () => {
   it("should get account by customerId", async () => {
     const result = await controller.getAccountByCustomer("cust-1");
     expect(result?.id).toBe("acc-1");
-    expect(mockCreditService.getCreditAccountByCustomerId).toHaveBeenCalledWith("cust-1");
+    expect(mockCreditService.getCreditAccountByCustomerId).toHaveBeenCalledWith(
+      "cust-1",
+    );
   });
 
   it("should get account by ID", async () => {
     const result = await controller.getAccountById("acc-1");
     expect(result.id).toBe("acc-1");
-    expect(mockCreditService.getCreditAccountById).toHaveBeenCalledWith("acc-1");
+    expect(mockCreditService.getCreditAccountById).toHaveBeenCalledWith(
+      "acc-1",
+    );
   });
 
   it("should create credit account", async () => {

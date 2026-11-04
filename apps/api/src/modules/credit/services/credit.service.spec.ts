@@ -1,7 +1,10 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuditService } from "../../audit/audit.service";
-import { CreditAccountStatus, CreditTransactionType } from "../dto/credit-constants";
+import {
+  CreditAccountStatus,
+  CreditTransactionType,
+} from "../dto/credit-constants";
 import { CreditService } from "./credit.service";
 
 describe("CreditService", () => {
@@ -19,16 +22,26 @@ describe("CreditService", () => {
   it("should initialize with pre-seeded corporate and regular accounts", async () => {
     const accounts = await service.getCreditAccounts();
     expect(accounts.length).toBeGreaterThanOrEqual(6);
-    expect(accounts[0]?.customerName).toBe("Ethiopian Airlines Aviation Academy");
+    expect(accounts[0]?.customerName).toBe(
+      "Ethiopian Airlines Aviation Academy",
+    );
     expect(accounts[0]?.creditLimit).toBe(50000.0);
-    expect(accounts[0]?.availableCredit).toBe(50000.0 - accounts[0]!.currentBalance);
+    expect(accounts[0]?.availableCredit).toBe(
+      50000.0 - accounts[0]!.currentBalance,
+    );
   });
 
   it("should filter accounts by status and search query", async () => {
-    const active = await service.getCreditAccounts({ status: CreditAccountStatus.ACTIVE });
-    expect(active.every((a) => a.status === CreditAccountStatus.ACTIVE)).toBe(true);
+    const active = await service.getCreditAccounts({
+      status: CreditAccountStatus.ACTIVE,
+    });
+    expect(active.every((a) => a.status === CreditAccountStatus.ACTIVE)).toBe(
+      true,
+    );
 
-    const searched = await service.getCreditAccounts({ search: "Commercial Bank" });
+    const searched = await service.getCreditAccounts({
+      search: "Commercial Bank",
+    });
     expect(searched.length).toBe(1);
     expect(searched[0]?.customerName).toContain("Commercial Bank");
   });
@@ -44,9 +57,9 @@ describe("CreditService", () => {
   });
 
   it("should throw NotFoundException for non-existent account ID", async () => {
-    await expect(service.getCreditAccountById("non-existent-id")).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      service.getCreditAccountById("non-existent-id"),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it("should charge account successfully within credit limit", async () => {
@@ -61,8 +74,12 @@ describe("CreditService", () => {
       notes: "Lunch catering",
     });
 
-    expect(result.currentBalance).toBe(Number((prevBalance + chargeAmount).toFixed(2)));
-    expect(result.transaction.transactionType).toBe(CreditTransactionType.CHARGE);
+    expect(result.currentBalance).toBe(
+      Number((prevBalance + chargeAmount).toFixed(2)),
+    );
+    expect(result.transaction.transactionType).toBe(
+      CreditTransactionType.CHARGE,
+    );
     expect(result.transaction.amount).toBe(chargeAmount);
     expect(mockAuditService.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: "CREDIT_ACCOUNT_CHARGED" }),
@@ -82,7 +99,9 @@ describe("CreditService", () => {
   });
 
   it("should reject charge on a FROZEN account", async () => {
-    const accounts = await service.getCreditAccounts({ status: CreditAccountStatus.FROZEN });
+    const accounts = await service.getCreditAccounts({
+      status: CreditAccountStatus.FROZEN,
+    });
     const frozenAccount = accounts[0]!;
 
     await expect(
@@ -104,8 +123,12 @@ describe("CreditService", () => {
       reference: "TX-TELE-0012",
     });
 
-    expect(result.currentBalance).toBe(Number((prevBalance - paymentAmount).toFixed(2)));
-    expect(result.transaction.transactionType).toBe(CreditTransactionType.PAYMENT);
+    expect(result.currentBalance).toBe(
+      Number((prevBalance - paymentAmount).toFixed(2)),
+    );
+    expect(result.transaction.transactionType).toBe(
+      CreditTransactionType.PAYMENT,
+    );
     expect(mockAuditService.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: "CREDIT_PAYMENT_RECORDED" }),
     );
@@ -122,8 +145,12 @@ describe("CreditService", () => {
       reason: "Billing reconciliation correction for duplicate invoice #402",
     });
 
-    expect(result.currentBalance).toBe(Number((prevBalance + adjustment).toFixed(2)));
-    expect(result.transaction.transactionType).toBe(CreditTransactionType.ADJUSTMENT);
+    expect(result.currentBalance).toBe(
+      Number((prevBalance + adjustment).toFixed(2)),
+    );
+    expect(result.transaction.transactionType).toBe(
+      CreditTransactionType.ADJUSTMENT,
+    );
     expect(mockAuditService.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: "CREDIT_BALANCE_ADJUSTED" }),
     );
@@ -138,7 +165,11 @@ describe("CreditService", () => {
     expect(analytics.totalCreditLimit).toBeGreaterThan(0);
     expect(analytics.totalOutstandingBalance).toBeGreaterThan(0);
     expect(analytics.totalAvailableCredit).toBe(
-      Number((analytics.totalCreditLimit - analytics.totalOutstandingBalance).toFixed(2)),
+      Number(
+        (
+          analytics.totalCreditLimit - analytics.totalOutstandingBalance
+        ).toFixed(2),
+      ),
     );
     expect(analytics.overallUtilizationRate).toBeGreaterThan(0);
   });

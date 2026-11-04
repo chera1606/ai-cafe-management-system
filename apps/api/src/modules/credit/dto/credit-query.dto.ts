@@ -12,7 +12,8 @@ export class CreditQueryDto {
   status?: CreditAccountStatus;
 
   @ApiPropertyOptional({
-    description: "Search filter across customer name, phone, or corporate title",
+    description:
+      "Search filter across customer name, phone, or corporate title",
     example: "Ethiopian Airlines",
   })
   @IsOptional()

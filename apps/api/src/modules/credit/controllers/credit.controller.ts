@@ -46,7 +46,9 @@ export class CreditController {
       try {
         const token = authHeader.split(" ")[1];
         if (token) {
-          const decoded = this.jwtService.decode(token) as { sub?: string } | null;
+          const decoded = this.jwtService.decode(token) as {
+            sub?: string;
+          } | null;
           if (decoded?.sub) return decoded.sub;
         }
       } catch {
@@ -74,7 +76,8 @@ export class CreditController {
   })
   @ApiResponse({
     status: 200,
-    description: "Returns portfolio credit limits, outstanding balances, and utilization",
+    description:
+      "Returns portfolio credit limits, outstanding balances, and utilization",
   })
   @Public()
   @Get("accounts/analytics")
@@ -88,7 +91,8 @@ export class CreditController {
   @ApiParam({ name: "customerId", description: "Customer UUID" })
   @ApiResponse({
     status: 200,
-    description: "Returns active credit line or null if customer has no account",
+    description:
+      "Returns active credit line or null if customer has no account",
   })
   @Public()
   @Get("accounts/customer/:customerId")
@@ -119,13 +123,17 @@ export class CreditController {
     description: "Credit account opened successfully",
   })
   @Post("accounts")
-  async createAccount(@Body() dto: CreateCreditAccountDto, @Req() req: Request) {
+  async createAccount(
+    @Body() dto: CreateCreditAccountDto,
+    @Req() req: Request,
+  ) {
     const actorId = this.extractActorId(req);
     return this.creditService.createCreditAccount(dto, actorId);
   }
 
   @ApiOperation({
-    summary: "Update credit facility limit, operational status, or internal notes",
+    summary:
+      "Update credit facility limit, operational status, or internal notes",
   })
   @ApiBearerAuth("access-token")
   @ApiParam({ name: "id", description: "Credit account UUID" })
@@ -163,7 +171,8 @@ export class CreditController {
   }
 
   @ApiOperation({
-    summary: "Record repayment settlement (Cash, Telebirr, CBE Birr, Bank Transfer)",
+    summary:
+      "Record repayment settlement (Cash, Telebirr, CBE Birr, Bank Transfer)",
   })
   @ApiBearerAuth("access-token")
   @ApiParam({ name: "id", description: "Credit account UUID" })

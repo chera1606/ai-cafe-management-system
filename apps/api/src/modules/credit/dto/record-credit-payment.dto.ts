@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { IsNumber, IsOptional, IsPositive, IsString, IsUUID } from "class-validator";
+import {
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class RecordCreditPaymentDto {
   @ApiProperty({
@@ -28,7 +34,8 @@ export class RecordCreditPaymentDto {
   paymentId?: string;
 
   @ApiPropertyOptional({
-    description: "Bank transfer reference, CBE Birr transaction ID, or check number",
+    description:
+      "Bank transfer reference, CBE Birr transaction ID, or check number",
     example: "FT26298ABCD12",
   })
   @IsOptional()

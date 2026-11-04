@@ -1,4 +1,10 @@
 import {
+  creditAccounts,
+  creditTransactions,
+  customers,
+  type Database,
+} from "@cafe/db";
+import {
   BadRequestException,
   Inject,
   Injectable,
@@ -7,12 +13,6 @@ import {
   Optional,
 } from "@nestjs/common";
 import { and, desc, eq, sql } from "drizzle-orm";
-import {
-  type Database,
-  creditAccounts,
-  creditTransactions,
-  customers,
-} from "@cafe/db";
 import { AuditService } from "../../audit/audit.service";
 import { DATABASE_TOKEN } from "../../database/database.constants";
 import type {
@@ -23,7 +23,10 @@ import type {
   RecordCreditPaymentDto,
   UpdateCreditAccountDto,
 } from "../dto";
-import { CreditAccountStatus, CreditTransactionType } from "../dto/credit-constants";
+import {
+  CreditAccountStatus,
+  CreditTransactionType,
+} from "../dto/credit-constants";
 
 export interface CreditAccountWithDetails {
   id: string;
@@ -308,7 +311,9 @@ export class CreditService {
     };
   }
 
-  async getCreditAccounts(query?: CreditQueryDto): Promise<CreditAccountWithDetails[]> {
+  async getCreditAccounts(
+    query?: CreditQueryDto,
+  ): Promise<CreditAccountWithDetails[]> {
     if (this.db) {
       try {
         const rows = await this.db
@@ -334,7 +339,8 @@ export class CreditService {
             const limit = Number(r.creditLimit);
             const balance = Number(r.currentBalance);
             const available = Math.max(0, Number((limit - balance).toFixed(2)));
-            const rate = limit > 0 ? Number(((balance / limit) * 100).toFixed(1)) : 0;
+            const rate =
+              limit > 0 ? Number(((balance / limit) * 100).toFixed(1)) : 0;
             return {
               id: r.id,
               customerId: r.customerId,
@@ -360,13 +366,16 @@ export class CreditService {
               (a) =>
                 a.customerName.toLowerCase().includes(term) ||
                 (a.customerPhone && a.customerPhone.includes(term)) ||
-                (a.customerEmail && a.customerEmail.toLowerCase().includes(term)),
+                (a.customerEmail &&
+                  a.customerEmail.toLowerCase().includes(term)),
             );
           }
           return mapped;
         }
       } catch (err) {
-        this.logger.warn(`Database query failed, using in-memory credit store: ${String(err)}`);
+        this.logger.warn(
+          `Database query failed, using in-memory credit store: ${String(err)}`,
+        );
       }
     }
 
@@ -389,7 +398,9 @@ export class CreditService {
 
   async getCreditAccountById(
     id: string,
-  ): Promise<CreditAccountWithDetails & { transactions: CreditTransactionRecord[] }> {
+  ): Promise<
+    CreditAccountWithDetails & { transactions: CreditTransactionRecord[] }
+  > {
     const acc = this.inMemAccounts.find((a) => a.id === id);
     if (!acc) {
       throw new NotFoundException(`Credit account with ID ${id} not found`);
@@ -417,9 +428,13 @@ export class CreditService {
     dto: CreateCreditAccountDto,
     actorId?: string,
   ): Promise<CreditAccountWithDetails> {
-    const existing = this.inMemAccounts.find((a) => a.customerId === dto.customerId);
+    const existing = this.inMemAccounts.find(
+      (a) => a.customerId === dto.customerId,
+    );
     if (existing) {
-      throw new BadRequestException("A credit account already exists for this customer");
+      throw new BadRequestException(
+        "A credit account already exists for this customer",
+      );
     }
 
     const seedCust = SEED_CUSTOMERS.find((c) => c.id === dto.customerId);
@@ -457,11 +472,11 @@ export class CreditService {
     }
 
     await this.auditService.record({
-      actorId: actorId || "SYSTEM",
+      actorUserId: actorId || null,
       action: "CREDIT_ACCOUNT_CREATED",
-      resourceType: "credit_accounts",
-      resourceId: newAcc.id,
-      metadata: {
+      entityType: "credit_accounts",
+      entityId: newAcc.id,
+      newState: {
         customerId: dto.customerId,
         creditLimit: dto.creditLimit,
         initialBalance: initialBal,
@@ -501,11 +516,11 @@ export class CreditService {
     acc.updatedAt = new Date();
 
     await this.auditService.record({
-      actorId: actorId || "SYSTEM",
+      actorUserId: actorId || null,
       action: "CREDIT_ACCOUNT_UPDATED",
-      resourceType: "credit_accounts",
-      resourceId: id,
-      metadata: { ...dto },
+      entityType: "credit_accounts",
+      entityId: id,
+      newState: { ...dto },
     });
 
     return this.mapAccountDetails(acc);
@@ -515,14 +530,18 @@ export class CreditService {
     id: string,
     dto: ChargeCreditAccountDto,
     actorId?: string,
-  ): Promise<CreditAccountWithDetails & { transaction: CreditTransactionRecord }> {
+  ): Promise<
+    CreditAccountWithDetails & { transaction: CreditTransactionRecord }
+  > {
     const acc = this.inMemAccounts.find((a) => a.id === id);
     if (!acc) {
       throw new NotFoundException(`Credit account ${id} not found`);
     }
 
     if (acc.status === CreditAccountStatus.FROZEN) {
-      throw new BadRequestException("Credit account is FROZEN. Settle outstanding balance before charging new tickets.");
+      throw new BadRequestException(
+        "Credit account is FROZEN. Settle outstanding balance before charging new tickets.",
+      );
     }
 
     if (acc.status === CreditAccountStatus.CLOSED) {
@@ -560,11 +579,11 @@ export class CreditService {
     this.inMemTransactions.unshift(tx);
 
     await this.auditService.record({
-      actorId: actorId || "CASHIER",
+      actorUserId: actorId || null,
       action: "CREDIT_ACCOUNT_CHARGED",
-      resourceType: "credit_accounts",
-      resourceId: id,
-      metadata: {
+      entityType: "credit_accounts",
+      entityId: id,
+      newState: {
         orderId: dto.orderId,
         amount: dto.amount,
         balanceAfter: newBalance,
@@ -582,18 +601,26 @@ export class CreditService {
     id: string,
     dto: RecordCreditPaymentDto,
     actorId?: string,
-  ): Promise<CreditAccountWithDetails & { transaction: CreditTransactionRecord }> {
+  ): Promise<
+    CreditAccountWithDetails & { transaction: CreditTransactionRecord }
+  > {
     const acc = this.inMemAccounts.find((a) => a.id === id);
     if (!acc) {
       throw new NotFoundException(`Credit account ${id} not found`);
     }
 
-    const newBalance = Math.max(0, Number((acc.currentBalance - dto.amount).toFixed(2)));
+    const newBalance = Math.max(
+      0,
+      Number((acc.currentBalance - dto.amount).toFixed(2)),
+    );
     acc.currentBalance = newBalance;
     acc.updatedAt = new Date();
 
     // If account was FROZEN due to credit limit and balance was reduced, reactivate it
-    if (acc.status === CreditAccountStatus.FROZEN && acc.currentBalance < acc.creditLimit) {
+    if (
+      acc.status === CreditAccountStatus.FROZEN &&
+      acc.currentBalance < acc.creditLimit
+    ) {
       acc.status = CreditAccountStatus.ACTIVE;
     }
 
@@ -615,11 +642,11 @@ export class CreditService {
     this.inMemTransactions.unshift(tx);
 
     await this.auditService.record({
-      actorId: actorId || "FINANCE",
+      actorUserId: actorId || null,
       action: "CREDIT_PAYMENT_RECORDED",
-      resourceType: "credit_accounts",
-      resourceId: id,
-      metadata: {
+      entityType: "credit_accounts",
+      entityId: id,
+      newState: {
         amount: dto.amount,
         paymentMethod: dto.paymentMethod || "CASH",
         balanceAfter: newBalance,
@@ -637,7 +664,9 @@ export class CreditService {
     id: string,
     dto: AdjustCreditBalanceDto,
     actorId?: string,
-  ): Promise<CreditAccountWithDetails & { transaction: CreditTransactionRecord }> {
+  ): Promise<
+    CreditAccountWithDetails & { transaction: CreditTransactionRecord }
+  > {
     const acc = this.inMemAccounts.find((a) => a.id === id);
     if (!acc) {
       throw new NotFoundException(`Credit account ${id} not found`);
@@ -645,7 +674,9 @@ export class CreditService {
 
     const newBalance = Number((acc.currentBalance + dto.amount).toFixed(2));
     if (newBalance < 0) {
-      throw new BadRequestException("Adjustment would cause negative account balance");
+      throw new BadRequestException(
+        "Adjustment would cause negative account balance",
+      );
     }
 
     if (newBalance > acc.creditLimit) {
@@ -672,11 +703,11 @@ export class CreditService {
     this.inMemTransactions.unshift(tx);
 
     await this.auditService.record({
-      actorId: actorId || "ADMIN",
+      actorUserId: actorId || null,
       action: "CREDIT_BALANCE_ADJUSTED",
-      resourceType: "credit_accounts",
-      resourceId: id,
-      metadata: {
+      entityType: "credit_accounts",
+      entityId: id,
+      newState: {
         adjustmentAmount: dto.amount,
         balanceAfter: newBalance,
         reason: dto.reason,
@@ -703,9 +734,14 @@ export class CreditService {
       if (a.status === CreditAccountStatus.FROZEN) frozenCount += 1;
     }
 
-    const available = Math.max(0, Number((totalLimit - totalBalance).toFixed(2)));
+    const available = Math.max(
+      0,
+      Number((totalLimit - totalBalance).toFixed(2)),
+    );
     const utilization =
-      totalLimit > 0 ? Number(((totalBalance / totalLimit) * 100).toFixed(1)) : 0;
+      totalLimit > 0
+        ? Number(((totalBalance / totalLimit) * 100).toFixed(1))
+        : 0;
 
     const recent = [...this.inMemTransactions]
       .sort((a, b) => b.occurredAt.getTime() - a.occurredAt.getTime())
